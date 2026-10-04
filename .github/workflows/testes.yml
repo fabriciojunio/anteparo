@@ -1,0 +1,35 @@
+name: testes
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # O requirements.txt e um congelamento exato do ambiente em que os
+      # numeros do README foram produzidos. Instalar ele e nao uma faixa de
+      # versoes e o que garante que o teste aqui mede o mesmo codigo que a
+      # execucao que gerou os resultados.
+      - name: instalar
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Nenhum teste baixa a base da UCI: o dominio e testado com dado
+      # sintetico de resposta conhecida, e o pipeline completo roda na maquina.
+      # Teste que depende de download externo quebra a integracao continua por
+      # motivo que nao tem a ver com o codigo.
+      - name: testes
+        run: pytest testes/ -q
