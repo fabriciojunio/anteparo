@@ -1,0 +1,92 @@
+{
+  "nome": "Anteparo - PD para perda esperada de credito",
+  "versao": "1.0",
+  "data": "2026-10-03",
+  "finalidade": "Estimar probabilidade de descumprimento para calculo de perda esperada sob IFRS 9 e Resolucao CMN 4.966. NAO e modelo de concessao nem de precificacao.",
+  "modelo_escolhido": "gradiente",
+  "criterio_de_escolha": "maior Gini entre os candidatos com ECE no dobro do melhor; calibracao desclassifica antes de discriminacao decidir",
+  "dados": {
+    "fonte": "https://archive.ics.uci.edu/ml/machine-learning-databases/00350/default%20of%20credit%20card%20clients.xls",
+    "referencia": "Yeh e Lien (2009), Expert Systems with Applications",
+    "n": 30000,
+    "sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",
+    "limitacao_geografica": "Clientes de Taiwan em 2005. NAO permite conclusao sobre carteira brasileira. Nao existe base publica brasileira de contrato a contrato com inadimplencia rotulada."
+  },
+  "desempenho_no_teste": {
+    "ks": 0.40125164797604124,
+    "gini": 0.5417282182327186,
+    "auc": 0.7708641091163593,
+    "brier": 0.13744821851575229,
+    "ece": 0.01438385834355504,
+    "razao_esperado_observado": 0.9913746712783914,
+    "ganho_de_gini_sobre_regra_sem_modelo": 1.507844513235167
+  },
+  "estabilidade": {
+    "psi_do_escore": 0.0024284283573811783,
+    "leitura": "estavel"
+  },
+  "hipoteses_declaradas": {
+    "prazo_meses": 24,
+    "lgd_base": 0.65,
+    "lgd_piso": 0.3,
+    "lgd_teto": 0.9,
+    "taxa_efetiva_anual": 0.18,
+    "fonte_lgd": "Cartao rotativo e credito sem garantia; a LGD de carteira sem colateral fica tipicamente entre 60% e 75%. O valor central de 65% e uma hipotese do trabalho, nao uma estimativa dos dados, porque a base nao traz recuperacao.",
+    "aviso": "Prazo, LGD e taxa NAO sao estimados a partir da base: ela nao tem data de originacao, recuperacao nem prazo. Sao hipoteses declaradas, e a sensibilidade da provisao a elas esta medida no experimento 04."
+  },
+  "criterio_de_transferencia": {
+    "razao_pd": 2.0,
+    "delta_pd_absoluto": 0.05,
+    "dias_de_atraso_estagio_2": 30,
+    "dias_de_atraso_estagio_3": 90,
+    "base_normativa": "IFRS 9 5.5.11 (presuncao de 30 dias) e B5.5.17; Resolucao CMN 4.966/2021"
+  },
+  "cenarios_prospectivos": {
+    "cenarios": [
+      {
+        "nome": "base",
+        "peso": 0.6,
+        "multiplicador_pd": 1.0,
+        "descricao": "atividade e desemprego estaveis"
+      },
+      {
+        "nome": "adverso",
+        "peso": 0.3,
+        "multiplicador_pd": 1.35,
+        "descricao": "desemprego sobe e renda cai"
+      },
+      {
+        "nome": "otimista",
+        "peso": 0.1,
+        "multiplicador_pd": 0.85,
+        "descricao": "atividade acelera"
+      }
+    ],
+    "pd_media_por_cenario": {
+      "base": 0.21645013656244877,
+      "adverso": 0.29042912849697516,
+      "otimista": 0.18398261607808142
+    },
+    "pd_media_ponderada": 0.23539708209436996,
+    "efeito_da_sobreposicao": 1.0875349206649945
+  },
+  "provisao_total": 54755707.59791344,
+  "variaveis_sensiveis_removidas": {
+    "removidas": [
+      "sexo",
+      "escolaridade",
+      "estado_civil"
+    ],
+    "mantida": "idade",
+    "justificativa": "A remocao foi medida, nao presumida: custa -0,0024 de Gini, isto e, o modelo fica marginalmente melhor sem elas. Com custo zero nao ha argumento tecnico para manter. Idade fica por ter relacao economica direta com renda e ciclo de vida.",
+    "experimento": "experimentos/02_dimensionalidade_e_justica.py"
+  },
+  "limitacoes": [
+    "A base nao tem data de originacao: a PD de originacao e uma proxy (o mesmo cliente com atraso zerado), o que subestima migracoes para o estagio 2.",
+    "A base nao tem recuperacao: a LGD e hipotese declarada, nao estimativa. A sensibilidade mostra que ela domina a provisao.",
+    "Nao ha divisao temporal: a base e um corte transversal. A divisao e por cliente, e o PSI compara amostras, nao periodos.",
+    "O fator prospectivo e declarado, nao estimado: a API do Banco Central nao esta acessivel no ambiente de desenvolvimento.",
+    "A equidade e avaliada por sexo, escolaridade e faixa etaria. O grupo de escolaridade 4 tem apenas 91 casos no teste e calibracao de 4,6: o modelo superestima o risco dele por um fator de quase cinco. Grupo pequeno com calibracao ruim e o achado de equidade mais importante deste modelo."
+  ],
+  "revisao_independente": "Pendente. Em uso real este cartao vai a um comite tecnico de avaliacao de modelos antes da entrada em producao."
+}

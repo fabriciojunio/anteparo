@@ -1,0 +1,15 @@
+variavel,iv,leitura
+atraso_atual,0.8726901433733871,"muito forte, conferir"
+atraso_medio_6m,0.8487369019028901,"muito forte, conferir"
+meses_com_atraso_6m,0.823733674982658,"muito forte, conferir"
+atraso_maximo_6m,0.7474488180841454,"muito forte, conferir"
+piora_do_atraso,0.35405051706324275,forte
+meses_sem_pagar_6m,0.2469505418115693,medio
+limite,0.17993574268464468,medio
+pagamento_atual,0.15124265272468385,medio
+utilizacao_media_6m,0.14814770186043105,medio
+razao_de_pagamento,0.10587750048932157,medio
+utilizacao,0.09101708494893328,fraco
+tendencia_da_fatura,0.07915170129166496,fraco
+idade,0.01843956093123228,sem poder
+fatura_atual,0.009553383689241713,sem poder

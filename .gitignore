@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# dado bruto baixado: o script baixa de novo e confere o sha256
+artefatos/bruto/
+
+# saidas sao reproduziveis por script
+resultados/figuras/*.png
+resultados/figuras/*.pdf

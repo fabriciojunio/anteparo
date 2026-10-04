@@ -1,0 +1,15 @@
+variavel,psi,leitura
+atraso_atual,0.0029507505966358087,estavel
+tendencia_da_fatura,0.002848100008862165,estavel
+fatura_atual,0.0023020783706319634,estavel
+razao_de_pagamento,0.0017269928761490087,estavel
+piora_do_atraso,0.001688032585929502,estavel
+limite,0.0016208189828254248,estavel
+pagamento_atual,0.001460671661208127,estavel
+idade,0.0012771187463435614,estavel
+utilizacao,0.0011418949987354863,estavel
+atraso_medio_6m,0.0010545747160379726,estavel
+meses_com_atraso_6m,0.001005207076918623,estavel
+atraso_maximo_6m,0.0008301288427321375,estavel
+meses_sem_pagar_6m,0.0006593367868973457,estavel
+utilizacao_media_6m,0.0004954489500530975,estavel
