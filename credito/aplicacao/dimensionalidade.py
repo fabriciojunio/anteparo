@@ -106,10 +106,9 @@ def cotovelo(curva: pd.DataFrame, fracao_minima: float = 0.95) -> dict:
     alvo em volta da flecha.
     """
     ok = curva[curva["fracao_do_gini_completo"] >= fracao_minima]
-    if ok.empty:
-        linha = curva.iloc[-1]
-    else:
-        linha = ok.iloc[0]
+    # Sem nenhum ponto atingindo a fracao exigida, vale o ultimo da curva, que
+    # e o modelo completo: e o unico que nao perde nada por reducao.
+    linha = curva.iloc[-1] if ok.empty else ok.iloc[0]
     return {
         "fracao_minima_exigida": fracao_minima,
         "n_variaveis": int(linha["n_variaveis"]),

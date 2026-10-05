@@ -27,6 +27,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # A etapa faltava aqui e existia nos outros projetos do portfolio. Quando
+      # entrou, achou nove ocorrencias, entre elas uma variavel chamada `l` no
+      # meio da formula da perda esperada, que e justamente onde trocar `l` por
+      # `1` nao se enxerga na leitura.
+      - name: ruff
+        run: ruff check .
+
       # Nenhum teste baixa a base da UCI: o dominio e testado com dado
       # sintetico de resposta conhecida, e o pipeline completo roda na maquina.
       # Teste que depende de download externo quebra a integracao continua por
