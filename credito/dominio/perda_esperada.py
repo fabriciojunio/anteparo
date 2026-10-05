@@ -138,12 +138,15 @@ def perda_esperada(
     """
     pd12 = np.asarray(pd_12m, dtype=float)
     pdv = np.asarray(pd_vitalicia, dtype=float)
-    l = np.asarray(lgd, dtype=float)
-    e = np.asarray(ead, dtype=float)
+    # `l` sozinho e indistinguivel de `1` em varias fontes monoespacadas, e a
+    # formula da perda esperada e exatamente onde trocar um pelo outro passa
+    # despercebido na leitura.
+    perda = np.asarray(lgd, dtype=float)
+    exposicao = np.asarray(ead, dtype=float)
     est = np.asarray(estagio, dtype=int)
 
     pd_usada = np.where(est == Estagio.UM, pd12, pdv)
-    bruta = pd_usada * l * e
+    bruta = pd_usada * perda * exposicao
 
     if prazo_meses is None:
         desconto = np.ones_like(bruta)

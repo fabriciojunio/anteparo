@@ -26,7 +26,6 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-
 # ----------------------------------------------------------------------- WOE
 
 
@@ -54,7 +53,7 @@ class TransformacaoWOE:
     woe_: dict[str, np.ndarray] = field(default_factory=dict)
     iv_: dict[str, float] = field(default_factory=dict)
 
-    def ajustar(self, x: pd.DataFrame, y: np.ndarray) -> "TransformacaoWOE":
+    def ajustar(self, x: pd.DataFrame, y: np.ndarray) -> TransformacaoWOE:
         y = np.asarray(y, dtype=float)
         total_mau, total_bom = y.sum(), (1 - y).sum()
         for col in x.columns:
@@ -171,7 +170,7 @@ class RegraDeAtraso:
     def _indice(self, atraso: np.ndarray) -> np.ndarray:
         return np.searchsorted(np.asarray(self.faixas), atraso, side="right") - 1
 
-    def ajustar(self, atraso_meses: np.ndarray, y: np.ndarray) -> "RegraDeAtraso":
+    def ajustar(self, atraso_meses: np.ndarray, y: np.ndarray) -> RegraDeAtraso:
         y = np.asarray(y, dtype=float)
         self.pd_global_ = float(y.mean())
         idx = self._indice(np.asarray(atraso_meses, dtype=float))

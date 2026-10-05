@@ -61,7 +61,7 @@ def auc_mann_whitney(y: np.ndarray, p: np.ndarray) -> float:
     postos[ordem] = np.arange(1, len(p) + 1)
     # corrige empates pela media dos postos
     valores, inicio, contagem = np.unique(p, return_index=True, return_counts=True)
-    for v, c in zip(valores, contagem):
+    for v, c in zip(valores, contagem, strict=True):
         if c > 1:
             m = p == v
             postos[m] = postos[m].mean()

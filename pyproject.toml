@@ -1,0 +1,36 @@
+# Configuracao do verificador de estilo e de defeito.
+#
+# As dependencias continuam em requirements.txt, congeladas em versao exata,
+# porque sao elas que definem o ambiente em que os numeros do README foram
+# produzidos. Aqui fica so a configuracao de ferramenta.
+#
+# O conjunto de regras e o mesmo dos outros projetos do portfolio: E e F pegam
+# erro de sintaxe e nome que nao existe, I ordena os imports, UP tira construcao
+# que a versao do Python ja aposentou, B pega armadilha conhecida (como valor
+# mutavel em argumento padrao) e SIM aponta condicional que da para escrever
+# direto. E501 fica de fora porque a linha longa aqui costuma ser formula ou
+# citacao de norma, e quebrar isso prejudica a leitura em vez de ajudar.
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+# B008 existe por causa do argumento padrao mutavel, que e compartilhado entre
+# chamadas e guarda alteracao de uma para a outra. Estas duas sao dataclasses
+# com frozen=True: nao ha o que mutar, e a instancia unica e justamente o que se
+# quer. Declarar aqui vale mais que espalhar supressao linha a linha, porque
+# deixa dito qual e o criterio, e qualquer hipotese nova que nao seja imutavel
+# volta a ser acusada.
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+  "credito.adaptadores.uci_credito.HipotesesDeCarteira",
+  "credito.dominio.perda_esperada.CriterioDeTransferencia",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]
+addopts = "-q"
