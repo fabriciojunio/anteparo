@@ -5,6 +5,8 @@ PD, LGD e EAD, com classificação em estágios, sobreposição prospectiva e
 monitoramento. A conta é `ECL = PD × LGD × EAD`; o trabalho está em decidir
 **qual PD** entra nela.
 
+**Os números no ar:** [https://fabriciojunio.vercel.app/resultados/anteparo](https://fabriciojunio.vercel.app/resultados/anteparo) · quanto a hipótese de LGD move a provisão, sem precisar rodar nada.
+
 ```
 python experimentos/01_pipeline_completo.py           # do dado bruto à provisão
 python experimentos/02_dimensionalidade_e_justica.py  # dimensão, redução e equidade
