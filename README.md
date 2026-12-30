@@ -1,5 +1,7 @@
 # Anteparo
 
+*[Read this in English](README.en.md)*
+
 Calcula a provisão para perda esperada de crédito do jeito que a norma manda:
 PD, LGD e EAD, com classificação em estágios, sobreposição prospectiva e
 monitoramento. A conta é `ECL = PD × LGD × EAD`; o trabalho está em decidir
