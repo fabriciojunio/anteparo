@@ -1,36 +1,32 @@
-"""Perda esperada de credito: o calculo que a norma manda fazer.
+"""Provisão por perda esperada, no formato da IFRS 9 e da Resolução CMN 4.966.
 
-A conta em si e simples e cabe numa linha:
+A provisão é o dinheiro separado hoje para o que não vai ser pago amanhã. A
+norma manda separar o contrato em três estágios:
 
-    ECL = PD x LGD x EAD
+    estágio 1   risco igual ao da contratação   perda dos próximos 12 meses
+    estágio 2   risco subiu de forma relevante  perda até o fim da exposição
+    estágio 3   90 dias de atraso ou mais       a perda já aconteceu
 
-O que nao e simples, e o que este modulo trata, e **qual PD** entra na conta.
-A IFRS 9 e a Resolucao CMN 4.966 nao pedem um numero so: pedem que a provisao
-dependa de o risco do contrato ter **aumentado significativamente desde a
-originacao**, e nao do nivel absoluto de risco. Um contrato que nasceu ruim e
-continua igualmente ruim fica no estagio 1; um que nasceu bom e piorou vai para
-o estagio 2, e a provisao salta de 12 meses para a vida inteira.
+Três escolhas fazem diferença e ficam visíveis aqui:
 
-    estagio 1   risco nao aumentou de forma significativa   ECL de 12 meses
-    estagio 2   aumento significativo, sem evidencia de perda   ECL vitalicia
-    estagio 3   ha evidencia objetiva de perda (inadimplido)    ECL vitalicia
-
-Esse salto e o que torna a provisao sensivel ao criterio de transferencia, e e
-por isso que o criterio fica aqui, explicito e testado, em vez de escondido
-dentro de uma consulta SQL.
-
-Referencias usadas e conferidas: IFRS 9 (B5.5.17 para o conjunto de informacoes
-razoaveis e sustentaveis; 5.5.11 para a presuncao de 30 dias de atraso) e a
-Resolucao CMN 4.966/2021, que trouxe o modelo de perda esperada para o Brasil
-com vigencia a partir de 2025.
+- a chance de perda é de **12 meses**, vinda da matriz de migração. Usar a
+  chance do próximo mês no lugar dela é erro comum e muda o resultado inteiro;
+- a perda é somada **mês a mês** e trazida a valor presente no mês em que
+  ocorre, em vez de um desconto único no meio do prazo;
+- o estágio 3 usa chance 1. Quem já inadimpliu não tem mais chance de
+  inadimplir; o que resta incerto é quanto se recupera.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import IntEnum
 
 import numpy as np
+
+from .migracao import ABSORVENTE
+
+MESES_DO_ANO = 12
 
 
 class Estagio(IntEnum):
@@ -41,174 +37,117 @@ class Estagio(IntEnum):
 
 @dataclass(frozen=True)
 class CriterioDeTransferencia:
-    """Os limites que decidem o estagio. Ficam aqui para serem auditaveis.
+    """Limites que levam um contrato ao estágio 2.
 
-    `razao_pd` e a regra relativa: a PD vitalicia atual dividida pela da
-    originacao. A regra relativa e a que a norma privilegia, porque trata o
-    contrato que ja nasceu arriscado de forma diferente do que piorou.
-
-    `delta_pd_absoluto` existe como piso: em carteiras de PD muito baixa, uma
-    razao de 2x pode significar sair de 0,1% para 0,2%, que nao e aumento
-    significativo em termos economicos. Sem o piso, a carteira inteira migraria
-    para o estagio 2 no primeiro solavanco.
-
-    `dias_de_atraso_estagio_2` e a presuncao refutavel de 30 dias; 90 dias
-    define inadimplencia e leva ao estagio 3.
+    A razão mede piora relativa e a diferença mede piora absoluta. As duas são
+    exigidas juntas: dobrar de 0,1% para 0,2% não é piora relevante, e subir de
+    30% para 36% não é mudança de risco.
     """
 
-    razao_pd: float = 2.0
-    delta_pd_absoluto: float = 0.05
-    dias_de_atraso_estagio_2: int = 30
-    dias_de_atraso_estagio_3: int = 90
+    razao: float = 2.0
+    diferenca: float = 0.03
 
-    def como_dict(self) -> dict:
-        return {
-            "razao_pd": self.razao_pd,
-            "delta_pd_absoluto": self.delta_pd_absoluto,
-            "dias_de_atraso_estagio_2": self.dias_de_atraso_estagio_2,
-            "dias_de_atraso_estagio_3": self.dias_de_atraso_estagio_3,
-            "base_normativa": (
-                "IFRS 9 5.5.11 (presuncao de 30 dias) e B5.5.17; "
-                "Resolucao CMN 4.966/2021"
-            ),
-        }
+    def __post_init__(self) -> None:
+        if self.razao < 1 or not 0 <= self.diferenca < 1:
+            raise ValueError("a razão começa em 1 e a diferença fica entre 0 e 1")
+
+    def como_dict(self) -> dict[str, float]:
+        return asdict(self)
 
 
-def classificar_estagio(
-    pd_atual: np.ndarray,
-    pd_originacao: np.ndarray,
-    dias_de_atraso: np.ndarray,
+def _chance(valor, nome: str) -> np.ndarray:
+    v = np.asarray(valor, dtype=float)
+    if not np.isfinite(v).all() or (v < 0).any() or (v > 1).any():
+        raise ValueError(f"{nome} precisa ficar entre 0 e 1")
+    return v
+
+
+def classificar(
+    faixa: np.ndarray,
+    pd_agora: np.ndarray,
+    pd_antes: np.ndarray,
     criterio: CriterioDeTransferencia = CriterioDeTransferencia(),
-    ja_inadimplido: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Devolve o estagio de cada contrato.
+    """Estágio de cada contrato. Atraso prevalece sobre a comparação de risco."""
+    agora, antes = _chance(pd_agora, "pd_agora"), _chance(pd_antes, "pd_antes")
+    faixa = np.asarray(faixa)
+    piorou = (agora >= criterio.razao * antes) & (agora - antes >= criterio.diferenca)
+    estagio = np.where(piorou | (faixa > 0), Estagio.DOIS, Estagio.UM)
+    return np.where(faixa == ABSORVENTE, Estagio.TRES, estagio).astype(np.int8)
 
-    A ordem de avaliacao importa: estagio 3 primeiro, porque evidencia de
-    perda prevalece sobre qualquer regra de aumento relativo.
+
+def curva_individual(pd_12m: np.ndarray, curva: np.ndarray) -> np.ndarray:
+    """Chance de inadimplir em cada mês, por contrato.
+
+    `curva` é a chance acumulada da faixa do contrato, uma linha por contrato e
+    uma coluna por mês. Cada contrato segue o formato da sua faixa, acelerado ou
+    freado para passar exatamente pela própria chance de 12 meses:
+
+        sobrevive(t) = sobrevive_da_faixa(t) ^ k
     """
-    pd_atual = np.asarray(pd_atual, dtype=float)
-    pd_orig = np.asarray(pd_originacao, dtype=float)
-    atraso = np.asarray(dias_de_atraso, dtype=float)
-    n = len(pd_atual)
-    estagio = np.full(n, Estagio.UM, dtype=np.int8)
-
-    aumento_relativo = pd_atual >= criterio.razao_pd * np.maximum(pd_orig, 1e-12)
-    aumento_absoluto = (pd_atual - pd_orig) >= criterio.delta_pd_absoluto
-    # os dois criterios juntos, nao alternativos: a razao sozinha dispara em
-    # carteira de PD baixa, e o delta sozinho nunca dispara em carteira de PD
-    # alta. Exigir os dois e o que mantem o estagio 2 interpretavel.
-    sobe_para_2 = (aumento_relativo & aumento_absoluto) | (
-        atraso >= criterio.dias_de_atraso_estagio_2
-    )
-    estagio[sobe_para_2] = Estagio.DOIS
-
-    inadimplido = atraso >= criterio.dias_de_atraso_estagio_3
-    if ja_inadimplido is not None:
-        inadimplido = inadimplido | np.asarray(ja_inadimplido, dtype=bool)
-    estagio[inadimplido] = Estagio.TRES
-    return estagio
+    curva = _chance(curva, "curva")
+    if curva.ndim != 2 or curva.shape[1] < MESES_DO_ANO:
+        raise ValueError("a curva precisa cobrir ao menos 12 meses")
+    if (np.diff(curva, axis=1) < -1e-12).any():
+        raise ValueError("chance acumulada não pode diminuir")
+    limite = 1 - 1e-9
+    alvo = np.clip(_chance(pd_12m, "pd_12m"), 0, limite)
+    base = np.clip(curva[:, MESES_DO_ANO - 1], 1e-12, limite)
+    k = np.log1p(-alvo) / np.log1p(-base)
+    acumulada = 1 - np.power(1 - np.clip(curva, 0, limite), k[:, None])
+    return np.diff(acumulada, axis=1, prepend=0.0)
 
 
 @dataclass(frozen=True)
-class ParametrosDeDesconto:
-    """A ECL vitalicia e trazida a valor presente pela taxa efetiva do contrato.
+class Provisao:
+    estagio: np.ndarray
+    exposicao: np.ndarray
+    chance: np.ndarray
+    valor: np.ndarray
 
-    Ignorar o desconto superestima a provisao de contratos longos, e e um erro
-    comum em implementacao caseira.
-    """
+    def resumo(self) -> list[dict]:
+        """Carteira, provisão e cobertura por estágio, com o total no fim."""
+        linhas = []
+        for nome, m in [
+            *((f"estágio {int(e)}", self.estagio == e) for e in Estagio),
+            ("total", np.ones(len(self.estagio), dtype=bool)),
+        ]:
+            exposicao, valor = float(self.exposicao[m].sum()), float(self.valor[m].sum())
+            linhas.append(
+                {
+                    "estagio": nome,
+                    "contratos": int(m.sum()),
+                    "exposicao": exposicao,
+                    "provisao": valor,
+                    "cobertura": valor / exposicao if exposicao else 0.0,
+                }
+            )
+        return linhas
 
-    taxa_efetiva_anual: float = 0.18
-    horizonte_meses: int = 12
 
-
-def perda_esperada(
-    pd_12m: np.ndarray,
-    pd_vitalicia: np.ndarray,
-    lgd: np.ndarray,
-    ead: np.ndarray,
+def provisionar(
     estagio: np.ndarray,
-    prazo_meses: np.ndarray | None = None,
-    taxa_efetiva_anual: float | np.ndarray = 0.18,
-) -> dict[str, np.ndarray]:
-    """ECL por contrato, com a PD escolhida pelo estagio.
+    chance_no_mes: np.ndarray,
+    lgd: np.ndarray | float,
+    exposicao: np.ndarray,
+    juros_ao_ano: float,
+) -> Provisao:
+    """Soma a perda de cada mês já trazida a valor presente."""
+    estagio = np.asarray(estagio)
+    por_mes = _chance(chance_no_mes, "chance_no_mes")
+    perda = np.broadcast_to(_chance(lgd, "lgd"), estagio.shape)
+    exposicao = np.asarray(exposicao, dtype=float)
+    if (exposicao < 0).any() or not np.isfinite(exposicao).all():
+        raise ValueError("exposição não pode ser negativa nem ausente")
+    if juros_ao_ano < 0:
+        raise ValueError("juros não podem ser negativos")
 
-    Estagio 1 usa PD de 12 meses; estagios 2 e 3 usam a vitalicia. O estagio 3
-    nao e tratado como PD igual a 1 por decisao declarada: contrato inadimplido
-    ainda tem recuperacao, e forcar PD = 1 jogaria toda a incerteza para a LGD.
-    """
-    pd12 = np.asarray(pd_12m, dtype=float)
-    pdv = np.asarray(pd_vitalicia, dtype=float)
-    # `l` sozinho e indistinguivel de `1` em varias fontes monoespacadas, e a
-    # formula da perda esperada e exatamente onde trocar um pelo outro passa
-    # despercebido na leitura.
-    perda = np.asarray(lgd, dtype=float)
-    exposicao = np.asarray(ead, dtype=float)
-    est = np.asarray(estagio, dtype=int)
+    meses = np.arange(1, por_mes.shape[1] + 1)
+    desconto = (1 + juros_ao_ano) ** (-meses / MESES_DO_ANO)
+    no_horizonte = (estagio[:, None] == Estagio.DOIS) | (meses <= MESES_DO_ANO)
+    usada = np.where(no_horizonte, por_mes, 0.0)
 
-    pd_usada = np.where(est == Estagio.UM, pd12, pdv)
-    bruta = pd_usada * perda * exposicao
-
-    if prazo_meses is None:
-        desconto = np.ones_like(bruta)
-    else:
-        anos = np.asarray(prazo_meses, dtype=float) / 12.0
-        # desconto no ponto medio do horizonte: a perda nao acontece toda no
-        # fim do prazo nem toda hoje
-        desconto = 1.0 / np.power(1.0 + np.asarray(taxa_efetiva_anual), anos / 2.0)
-
-    return {
-        "pd_usada": pd_usada,
-        "ecl_bruta": bruta,
-        "ecl": bruta * desconto,
-        "fator_desconto": desconto,
-    }
-
-
-def resumo_por_estagio(
-    estagio: np.ndarray, ecl: np.ndarray, ead: np.ndarray
-) -> dict[str, dict[str, float]]:
-    """Tabela que a area de risco olha primeiro: carteira e cobertura por estagio."""
-    saida: dict[str, dict[str, float]] = {}
-    est = np.asarray(estagio, dtype=int)
-    for s in (1, 2, 3):
-        m = est == s
-        exposicao = float(np.asarray(ead)[m].sum())
-        provisao = float(np.asarray(ecl)[m].sum())
-        saida[f"estagio_{s}"] = {
-            "contratos": int(m.sum()),
-            "participacao_contratos": float(m.mean()),
-            "exposicao": exposicao,
-            "provisao": provisao,
-            "cobertura": provisao / exposicao if exposicao > 0 else 0.0,
-        }
-    total_ead = float(np.asarray(ead).sum())
-    total_ecl = float(np.asarray(ecl).sum())
-    saida["total"] = {
-        "contratos": int(len(est)),
-        "participacao_contratos": 1.0,
-        "exposicao": total_ead,
-        "provisao": total_ecl,
-        "cobertura": total_ecl / total_ead if total_ead > 0 else 0.0,
-    }
-    return saida
-
-
-def pd_vitalicia_de_12m(
-    pd_12m: np.ndarray, prazo_meses: np.ndarray, sobrevivencia: bool = True
-) -> np.ndarray:
-    """Estende a PD de 12 meses para a vida do contrato.
-
-    Com a hipotese de hazard constante, a probabilidade de sobreviver T meses e
-    (1 - pd_mensal)^T, e a PD vitalicia e o complemento. Usar
-    `pd_12m * prazo/12` seria errado e pode passar de 1.
-
-    A hipotese de hazard constante esta declarada e e a limitacao principal
-    deste calculo: na pratica o risco de um contrato nao e uniforme no tempo,
-    e a curva de maturacao tem formato de corcova.
-    """
-    p = np.clip(np.asarray(pd_12m, dtype=float), 1e-12, 1 - 1e-12)
-    t = np.asarray(prazo_meses, dtype=float)
-    if not sobrevivencia:
-        return np.clip(p * t / 12.0, 0.0, 1.0)
-    hazard_mensal = 1.0 - np.power(1.0 - p, 1.0 / 12.0)
-    return 1.0 - np.power(1.0 - hazard_mensal, t)
+    inadimplente = estagio == Estagio.TRES
+    chance = np.where(inadimplente, 1.0, usada.sum(axis=1))
+    descontada = np.where(inadimplente, 1.0, usada @ desconto)
+    return Provisao(estagio, exposicao, chance, descontada * perda * exposicao)
