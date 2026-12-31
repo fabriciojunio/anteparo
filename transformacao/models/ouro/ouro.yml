@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: dim_produto
+    description: Um registro por subproduto do Banco Central, com a família de crédito.
+    columns:
+      - name: id_produto
+        data_tests: [unique, not_null]
+      - name: produto
+        data_tests: [not_null]
+
+  - name: dim_segmento
+    description: Tipo de instituição que emprestou.
+    columns:
+      - name: id_segmento
+        data_tests: [unique, not_null]
+
+  - name: dim_tempo
+    description: Meses da série, com as duas mudanças de regra do período marcadas.
+    columns:
+      - name: mes
+        data_tests: [unique, not_null]
+
+  - name: dim_tomador
+    description: Perfil de quem tomou o crédito, sem nenhuma pessoa identificada.
+    columns:
+      - name: id_tomador
+        data_tests: [unique, not_null]
+      - name: porte_curto
+        data_tests: [not_null]
+
+  - name: fato_carteira
+    description: Carteira, atraso e inadimplência por mês, estado, produto e perfil.
+    columns:
+      - name: mes
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_tempo'), field: mes}
+      - name: uf
+        data_tests:
+          - relationships:
+              arguments: {to: ref('ufs'), field: uf}
+      - name: id_produto
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_produto'), field: id_produto}
+      - name: id_tomador
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_tomador'), field: id_tomador}
+      - name: id_segmento
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_segmento'), field: id_segmento}
