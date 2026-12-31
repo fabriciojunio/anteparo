@@ -105,5 +105,6 @@ def gravar(dados: dict, destino: Path) -> Path:
     destino.write_text(
         json.dumps(dados, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     return destino
