@@ -2,7 +2,7 @@
 
 A norma pede informação sobre o futuro. O jeito fácil é escolher um número
 redondo para o cenário ruim. Aqui os três saem da história: para cada mês desde
-2011, quanto a inadimplência oficial das famílias mudou nos 12 meses seguintes.
+2012, quanto a inadimplência oficial das famílias mudou nos 12 meses seguintes.
 
     favorável   média do quarto de meses com a melhor mudança
     base        média da metade do meio
