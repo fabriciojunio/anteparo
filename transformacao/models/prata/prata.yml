@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: prata_carteira
+    description: Carteira do Banco Central com nomes por extenso e valores numéricos.
+    columns:
+      - name: mes
+        data_tests: [not_null]
+      - name: cliente
+        data_tests:
+          - accepted_values:
+              arguments: {values: [PF, PJ]}
+
+  - name: prata_series
+    description: Séries oficiais de juros, preços, desemprego e inadimplência.
+    data_tests:
+      - chave_unica:
+          arguments: {colunas: [codigo, mes]}
+    columns:
+      - name: valor
+        data_tests: [not_null]
