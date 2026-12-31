@@ -36,17 +36,17 @@ from sklearn.metrics import (  # noqa: E402
     recall_score,
 )
 
-from credito.adaptadores import uci_credito as uci  # noqa: E402
-from credito.aplicacao.dimensionalidade import (  # noqa: E402
+from anteparo.adaptadores import uci_credito as uci  # noqa: E402
+from anteparo.aplicacao.dimensionalidade import (  # noqa: E402
     RegraDeEventosPorVariavel,
     cotovelo,
     curva_de_reducao,
     custo_da_cardinalidade,
     redundancia,
 )
-from credito.aplicacao.modelo_pd import TransformacaoWOE  # noqa: E402
-from credito.dominio.discriminacao import discriminacao  # noqa: E402
-from credito.dominio.justica import avaliar_por_grupo, resumo_de_justica  # noqa: E402
+from anteparo.aplicacao.modelo_pd import TransformacaoWOE  # noqa: E402
+from anteparo.dominio.discriminacao import discriminacao  # noqa: E402
+from anteparo.dominio.justica import avaliar_por_grupo, resumo_de_justica  # noqa: E402
 
 # Declaracao de origem de cada variavel. E isto, e nao o valor de informacao,
 # que detecta vazamento: uma variavel vaza quando usa informacao posterior ao
@@ -226,7 +226,7 @@ def main() -> int:
           f"({(1 - d2.gini/max(d.gini,1e-9)):.2%})")
     # o vies volta por procuracao? mede quanto o sexo ainda e previsivel
     # a partir do escore do modelo SEM sexo
-    from credito.dominio.discriminacao import auc_mann_whitney
+    from anteparo.dominio.discriminacao import auc_mann_whitney
 
     sexo_bin = (df["SEX"].to_numpy()[i_te] == 2).astype(int)
     auc_proc = auc_mann_whitney(sexo_bin, p2)

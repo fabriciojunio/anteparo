@@ -12,14 +12,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from credito.aplicacao.modelo_pd import (
+from anteparo.aplicacao.modelo_pd import (
     CENARIOS_PADRAO,
     CenarioMacro,
     RegraDeAtraso,
     TransformacaoWOE,
     aplicar_cenarios,
 )
-from credito.dominio.discriminacao import (
+from anteparo.dominio.discriminacao import (
     auc_mann_whitney,
     calibracao,
     discriminacao,
@@ -28,7 +28,7 @@ from credito.dominio.discriminacao import (
     psi,
     tabela_de_faixas_de_risco,
 )
-from credito.dominio.justica import avaliar_por_grupo, resumo_de_justica
+from anteparo.dominio.justica import avaliar_por_grupo, resumo_de_justica
 
 
 @pytest.fixture

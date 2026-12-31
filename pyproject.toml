@@ -27,8 +27,8 @@ ignore = ["E501"]
 # volta a ser acusada.
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = [
-  "credito.adaptadores.uci_credito.HipotesesDeCarteira",
-  "credito.dominio.perda_esperada.CriterioDeTransferencia",
+  "anteparo.adaptadores.uci_credito.HipotesesDeCarteira",
+  "anteparo.dominio.perda_esperada.CriterioDeTransferencia",
 ]
 
 [tool.pytest.ini_options]

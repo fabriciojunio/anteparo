@@ -74,7 +74,7 @@ def curva_de_reducao(
     `ajustar_e_prever(x_tr, y_tr, x_te) -> p_te` e injetado, para que a curva
     sirva a qualquer modelo sem este modulo conhecer nenhum.
     """
-    from credito.dominio.discriminacao import discriminacao
+    from anteparo.dominio.discriminacao import discriminacao
 
     linhas = []
     for k in range(1, len(ordem_das_variaveis) + 1):

@@ -38,21 +38,21 @@ sys.path.insert(0, str(RAIZ))
 from sklearn.ensemble import HistGradientBoostingClassifier  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 
-from credito.adaptadores import uci_credito as uci  # noqa: E402
-from credito.aplicacao.modelo_pd import (  # noqa: E402
+from anteparo.adaptadores import uci_credito as uci  # noqa: E402
+from anteparo.aplicacao.modelo_pd import (  # noqa: E402
     CENARIOS_PADRAO,
     RegraDeAtraso,
     TransformacaoWOE,
     aplicar_cenarios,
 )
-from credito.dominio.discriminacao import (  # noqa: E402
+from anteparo.dominio.discriminacao import (  # noqa: E402
     calibracao,
     discriminacao,
     leitura_do_psi,
     psi,
     tabela_de_faixas_de_risco,
 )
-from credito.dominio.perda_esperada import (  # noqa: E402
+from anteparo.dominio.perda_esperada import (  # noqa: E402
     CriterioDeTransferencia,
     classificar_estagio,
     pd_vitalicia_de_12m,

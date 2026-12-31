@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from credito.dominio.perda_esperada import (
+from anteparo.dominio.perda_esperada import (
     CriterioDeTransferencia,
     Estagio,
     classificar_estagio,
