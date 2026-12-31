@@ -104,8 +104,8 @@ def compactar(csv: Path, destino: Path) -> Mes:
         )
         antes, linhas_antes = c.execute(
             f"select sum({_numero('carteira_ativa')}), count(*) from origem"
-        ).fetchone()
-        depois, linhas = c.execute("select sum(carteira_ativa), count(*) from mes").fetchone()
+        ).fetchall()[0]
+        depois, linhas = c.execute("select sum(carteira_ativa), count(*) from mes").fetchall()[0]
         if not linhas or abs(antes - depois) > max(1.0, antes * 1e-9):
             raise CargaRecusada(f"{csv.name}: a carteira somava {antes} e ficou {depois}")
         c.execute(
@@ -144,10 +144,14 @@ class Bronze:
         anterior = self.manifesto().get(str(ano))
         url = f"{BASE}/scrdata_{ano}.zip"
         cabecalhos = {}
-        if anterior and all((self.pasta / f"{m['nome']}.parquet").exists() for m in anterior["meses"]):
+        if anterior and all(
+            (self.pasta / f"{m['nome']}.parquet").exists() for m in anterior["meses"]
+        ):
             cabecalhos["If-None-Match"] = anterior["etag"]
         try:
-            resposta = self.abrir(urllib.request.Request(url, headers=cabecalhos), self.tempo_limite)
+            resposta = self.abrir(
+                urllib.request.Request(url, headers=cabecalhos), self.tempo_limite
+            )
         except urllib.error.HTTPError as exc:
             if exc.code == 304 and anterior:
                 return Recibo(**anterior), False
