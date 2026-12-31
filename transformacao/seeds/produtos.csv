@@ -1,0 +1,25 @@
+modalidade_contem,submodalidade_contem,ordem,produto,grupo
+,compra à vista,1,Cartão à vista,cartão
+,cartão de crédito,2,Cartão parcelado e rotativo,cartão
+,sem consignação,3,Pessoal sem consignação,pessoal
+,com consignação,4,Consignado,pessoal
+,cheque especial,5,Cheque especial e conta garantida,capital de giro e limite
+,conta garantida,6,Cheque especial e conta garantida,capital de giro e limite
+,capital de giro,7,Capital de giro,capital de giro e limite
+,home equity,8,Empréstimo com garantia de imóvel,imóvel
+financiamentos imobiliários,,9,Imobiliário,imóvel
+financiamentos rurais,,10,Rural,rural
+,financiamentos agroindustriais,11,Rural,rural
+financiamentos à exportação,,12,Comércio exterior,empresa
+financiamentos à importação,,13,Comércio exterior,empresa
+,veículos automotores,14,Veículos,bens
+,outros bens,15,Outros bens,bens
+operações de arrendamento,,16,Outros bens,bens
+direitos creditórios,,17,Desconto de recebíveis,empresa
+,recebíveis adquiridos,18,Desconto de recebíveis,empresa
+,microcrédito,19,Microcrédito,pessoal
+,financiamento de projeto,20,Projeto e infraestrutura,empresa
+infraestrutura,,21,Projeto e infraestrutura,empresa
+,outros empréstimos,22,Outros empréstimos,outros
+,outros financiamentos,23,Outros empréstimos,outros
+,,99,Sem família,outros
