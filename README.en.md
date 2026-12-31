@@ -1,189 +1,86 @@
 # Anteparo
 
-Calculates the provision for expected credit losses the way the standard requires: PD, LGD and
-EAD, with staging, a forward-looking overlay and monitoring. The formula is
-`ECL = PD × LGD × EAD`; the work lies in deciding **which PD** goes into it.
+*[Leia em português](README.md)*
 
-**Live numbers:** [https://fabriciojunio.vercel.app/resultados/anteparo](https://fabriciojunio.vercel.app/resultados/anteparo) · how much the LGD assumption moves the provision, without running anything.
+Brazil's credit portfolio, month by month since 2012, and an engine that calculates how much to set aside for loans that will not be paid. "Anteparo" means a barrier that holds something back.
 
-```
-python experimentos/01_pipeline_completo.py           # from raw data to the provision
-python experimentos/02_dimensionalidade_e_justica.py  # dimension, reduction and fairness
-python -m pytest testes/ -q                           # 44 tests
-```
+**[Open the dashboard](https://fabriciojunio.github.io/anteparo/)** (in Portuguese) · Central Bank portfolio up to October 2026
 
-## What the system answers
+![Anteparo dashboard](docs/imagens/painel.png)
 
-| Question | Where |
-|---|---|
-| How likely is this contract not to be paid? | PD model, with three candidates compared |
-| Has the risk increased since origination? | classification into stages 1, 2 and 3 |
-| How much to provision? | ECL discounted to present value |
-| Is the model still valid? | KS, Gini, calibration and PSI |
-| Is the model fair? | three fairness measures, with the chosen one declared |
-| How much does the answer depend on my assumptions? | sensitivity table |
+## What the data shows
 
-## The decision that organises everything: the stage
+- **Of every R$ 100 lent to households, R$ 6.34 is more than 90 days late.** It is the highest point since the series began, in July 2012.
+- **Rural credit explains 36% of the rise over two years,** with only 14% of household credit.
+- **People earning over 20 minimum wages are no longer an exception:** from 2.0% to 6.2%. Without rural credit, the rise would stop at 4.6%.
+- **Comparing states by the raw rate is misleading.** With the same mix of products for all, Amapá moves from 14th to 1st place, and Rondônia from 9th to 21st.
+- **The rise follows interest rates, not unemployment.** Changes in the policy rate ran about six months ahead of changes in late payments. This is association, not proof of cause.
 
-IFRS 9 and CMN Resolution 4,966 (its Brazilian counterpart) do not ask for a risk number. They
-ask for the provision to depend on whether risk has **increased significantly since
-origination**, not on its absolute level. A contract that started bad and stays equally bad
-remains in stage 1; one that started well and got worse moves to stage 2, and the provision
-jumps from 12 months to the whole lifetime.
+## How it works
 
-```
-stage 1   risk has not increased significantly              12-month ECL
-stage 2   significant increase, no evidence of loss         lifetime ECL
-stage 3   there is objective evidence of loss               lifetime ECL
-```
-
-The transfer criterion is explicit and tested in `credito/dominio/perda_esperada.py`, not hidden
-in an SQL query. It requires **two conditions at once**: a relative increase in PD (a 2x ratio)
-and an absolute increase (5 points). The ratio alone would trigger the whole portfolio when PD is
-low, because going from 0.1% to 0.3% is triple and is not a significant increase in economic terms.
-
-## Measured results
-
-Dataset: 30,000 credit card customers, Yeh and Lien (2009), UCI. Split by customer into 60/20/20,
-with the test set touched only once.
-
-### How much the model beats having no model
-
-| model | type | KS | Gini | ECE | expected/observed |
-|---|---|---|---|---|---|
-| late payment rule | no machine learning | 0.394 | 0.420 | 0.006 | 1.005 |
-| logistic with WOE | linear and explainable | 0.435 | 0.562 | 0.010 | 1.014 |
-| gradient boosting | black box | 0.453 | 0.579 | 0.010 | 1.014 |
-
-On the test set, the chosen one reaches a **Gini of 0.542 and a KS of 0.401**, with an
-expected/observed ratio of **0.991**. The gain over the rule without a model is **1.51x in Gini**.
-
-The rule without a model is included because it is what a credit department would build in a
-spreadsheet, and because the Central Bank's Banking Economy Report shows that fewer than half of
-the institutions compare their model with a simple alternative. Without that number, nobody can
-say the complexity pays off.
-
-**The selection criterion is not the highest Gini.** It is the highest Gini **among candidates
-whose calibration error is within twice the best one**. Discrimination tells whether the model
-ranks well; the provision uses the probability as a number, not as a ranking.
-
-### The assumption weighs more than the model
-
-| LGD assumption | total provision |
-|---|---|
-| 0.45 | 41,662,789 |
-| 0.55 | 48,339,933 |
-| 0.65 (base) | 54,755,708 |
-| 0.75 | 58,744,606 |
-| 0.85 | 60,575,482 |
-
-The provision varies by **1.45x** just by changing the LGD within the declared range. The
-difference between the best and the worst PD model comes nowhere near that. It is the most
-important result of the project: **arguing about which algorithm to use while the LGD is a guess
-is arguing about the wrong part of the problem.**
-
-### Sensitive variables go out, and the decision is measured
-
-| | Gini | AUC |
+| Part | What it has | Where |
 |---|---|---|
-| with sex, education and marital status | 0.5187 | 0.7593 |
-| without them | 0.5211 | 0.7605 |
+| Ingestion | 172 months and 28.3 million rows, with totals checked every month | [`anteparo/adaptadores/banco_central.py`](anteparo/adaptadores/banco_central.py) |
+| Transformation | star schema with dbt and DuckDB, and 40 data tests | [`transformacao/`](transformacao) |
+| SQL analysis | six questions, with decomposition, standardisation and lags | [`analises/`](analises) |
+| Risk | points scorecard, roll rates, stages, scenarios and expected loss, in NumPy | [`anteparo/dominio/`](anteparo/dominio) |
+| API | points, reasons and provision per customer, in an unprivileged container | [`anteparo/interface/api.py`](anteparo/interface/api.py) |
+| Dashboard | 13 charts with data tables, keyboard, mobile and dark theme | [`painel/`](painel) |
 
-Removing them costs **−0.0024 of Gini**: the model is marginally **better** without them. At zero
-cost, there is no technical argument for keeping them. Age stays, since it has a direct economic
-relation with income and life cycle.
+## Scorecard and provision
 
-And the test that matters: the score of the model **without** sex still separates sex with an AUC
-of 0.485, against 0.5 for independence. In this dataset, then, the information does not come back
-by proxy. That had to be measured, not assumed: removing the variable in general does **not**
-remove the bias, it only makes it harder to detect.
+The Central Bank publishes the portfolio in totals, with no individual loans. The scorecard therefore uses a public dataset with each customer's outcome: 29,965 credit cards from Taiwan, 2005. It proves the method. Its risk level does not apply to Brazil.
 
-### The fairness finding
-
-| education group | n | event rate | calibration | AUC |
-|---|---|---|---|---|
-| 1 | 2,120 | 0.186 | 1.042 | 0.758 |
-| 2 | 2,837 | 0.244 | 0.937 | 0.759 |
-| 3 | 952 | 0.232 | 0.978 | 0.754 |
-| **4** | **91** | **0.033** | **4.596** | **0.417** |
-
-Group 4 has 91 cases and the model **overestimates its risk by a factor of almost five**, with an
-AUC worse than chance. A small group with poor calibration is the kind of problem an aggregate
-metric never shows, and it is the model's most important fairness finding.
-
-The three fairness measures are mutually incompatible **by theorem**, not by implementation
-(Kleinberg, Mullainathan and Raghavan, 2016; Chouldechova, 2017). That is why the report shows all
-three and declares which one was chosen as the criterion: **calibration by group**, because the
-model is used for provisioning, not for granting credit, and in a provisioning decision what
-matters is that the probability means the same thing in every group.
-
-## Dimension and loss in reduction
-
-**How many variables fit.** With 4,400 defaulters in training and the rule of ten events per
-variable (Peduzzi et al., 1996), about 440 variables fit. With 14, there is room to spare. The
-problem appears when a high-cardinality category comes in:
-
-| categories | columns with dummies | columns with WOE |
+| Model | Gini on 7,492 unseen customers | KS |
 |---|---|---|
-| 27 (Brazilian states) | 26 | 1 |
-| 5,570 (municipalities) | 5,569 | 1 |
+| Rule: today's late payments only | 0.413 | 0.386 |
+| **Points scorecard** | **0.553** | **0.422** |
+| Gradient-boosted trees | 0.586 | 0.447 |
 
-With dummies, most municipalities have fewer than 30 cases and each becomes a parameter fitted to
-noise. WOE groups by behaviour instead of creating one column per category, which is why it is the
-standard in the field.
+- **The trees win by 0.033** (interval 0.021 to 0.045). The scorecard stays because the whole table fits on one page and the explanation is the sum itself.
+- **Sex, age, education and marital status are left out.** Added to the trees, they would give 0.001 of Gini, with an interval that includes zero.
+- **The score's probability does not go into the provision.** It covers the next month, and the standard asks for twelve. The one-year probability comes from roll rates: 6.9% for customers up to date and 21.0% for those already late. Swapping one for the other multiplies the provision by 1.9.
+- **Provision of 6.1% of the amount lent:** 3.4% in stage 1, 15.3% in stage 2 and 65% in stage 3, following IFRS 9 and Brazil's CMN Resolution 4,966.
+- **What matters most is not in the data.** Moving the loss after collection from 65% to 85% raises the provision by 31%.
 
-**How much is lost by cutting.** The curve of Gini by number of variables is in
-`resultados/tabelas/curva_de_reducao.csv`, with the elbow at 95% of the full Gini **declared
-before** looking at the curve. The redundancy table shows the pairs of variables with WOE
-correlation above 0.70: information value **does not add up** across correlated variables, and
-selecting by IV without looking at that picks five copies of the same information.
+For the whole country, the six-month forecast is off by 0.33 points on average, against 0.47 for repeating the last value. The interval of the gain runs from zero to 57%, so it may be close to nothing.
 
-## Leakage: the check is on origin, not on IV
+## Running it
 
-A high IV is not a sign of leakage. In behavioural credit, payment history has a high IV for a
-legitimate reason: people who paid late tend to pay late. Leakage is something else, and it can
-only be detected by looking at **where the variable comes from**. That is why every variable has
-its origin declared in `experimentos/02_dimensionalidade_e_justica.py`, and the check is on the
-time window of each one.
+You need Python 3.11 or newer and 2 GB of free disk space.
 
-## What this project is not
-
-- **it is not a credit granting or pricing model.** It is a provisioning model;
-- **it allows no conclusion about Brazilian portfolios.** The dataset is from Taiwan, 2005. There
-  is no public Brazilian contract-level dataset with labelled default: the Central Bank publishes
-  aggregates, and the SCR is not open. Using a real foreign dataset is better than inventing a
-  Brazilian one, because synthetic credit data tends to be too separable and makes any model look
-  good;
-- **the forward-looking factor is declared, not estimated.** The scenario mechanics are correct and
-  the sensitivity is measured, but the multipliers do not come from a macro model;
-- **the LGD is an assumption, not an estimate.** The dataset has no recoveries.
-
-All of this is in the model card, in `resultados/cartao_do_modelo.json`, in the inventory format a
-large bank requires, with the independent review section marked as pending.
-
-## Structure
-
-```
-credito/dominio/        perda_esperada, discriminacao, justica
-credito/aplicacao/      modelo_pd (WOE, baseline, cenarios), dimensionalidade
-credito/adaptadores/    uci_credito
-experimentos/           01 pipeline, 02 dimension and fairness
-testes/                 44 tests
+```bash
+pip install --require-hashes -r requisitos/dev.txt && pip install --no-deps -e .
+anteparo carregar        # download the portfolio, the series and the card data
+anteparo transformar     # build the database and run the data tests
+anteparo treinar         # compare the models and save the chosen one
+anteparo provisionar     # provision by stage
 ```
 
-The domain knows no file, network or modelling library: it works on `numpy` and its own types.
-Changing the data source means writing another adapter.
+To try it without downloading anything, use the bundled sample: `anteparo transformar --bronze testes/dados/bronze --estados 1`.
 
-## Checked references
+The trained model is included. Start the API with `anteparo servir` or `docker compose up`.
 
-- IFRS 9, paragraphs 5.5.11 (30-day presumption) and B5.5.17 (reasonable and supportable
-  information about the future)
-- CMN Resolution 4,966/2021
-- Yeh, I. C.; Lien, C. H. (2009). *The comparisons of data mining techniques
-  for the predictive accuracy of probability of default of credit card
-  clients*. Expert Systems with Applications
-- Peduzzi, P. et al. (1996). *A simulation study of the number of events per
-  variable in logistic regression analysis*. Journal of Clinical Epidemiology
-- Kleinberg, J.; Mullainathan, S.; Raghavan, M. (2016). *Inherent trade-offs in
-  the fair determination of risk scores*
-- Chouldechova, A. (2017). *Fair prediction with disparate impact*
+## Tests
+
+```bash
+pytest testes --cov          # unit, integration and end to end
+(cd painel && node --test)   # charts and the score calculation in the browser
+bash testes/pentest.sh http://127.0.0.1:8000
+```
+
+One test builds the database from a real sample and follows it to the API response. Another checks that the figures in the Portuguese README match the generated report.
+
+## Limitations
+
+- The card data comes from another country and from 2005. No figure from the scorecard or the provision describes Brazil.
+- The data does not say how much is recovered in collection. The 65% loss is an assumption, which is why the sensitivity is published.
+- The portfolio only counts people who owe more than R$ 200 to an institution, and that rule changed in 2016.
+- The dashboard is updated by hand. The monthly job only checks whether the source changed.
+- This is a study project and must not be used to decide anyone's credit.
+
+## Author
+
+Fabrício Júnio · [GitHub](https://github.com/fabriciojunio) · [LinkedIn](https://www.linkedin.com/in/fabricio-junio-dias)
+
+Code under the [MIT](LICENSE) license. The data has its own licenses: see [DADOS.md](DADOS.md).
