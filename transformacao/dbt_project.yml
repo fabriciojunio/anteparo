@@ -1,0 +1,32 @@
+name: anteparo
+version: "2.0.0"
+config-version: 2
+profile: anteparo
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target"]
+
+vars:
+  # Pasta com um Parquet por mês e as séries do Banco Central. A linha de
+  # comando troca nos testes, que usam uma amostra real.
+  bronze: "../dados/bronze"
+
+models:
+  anteparo:
+    prata:
+      +materialized: view
+      +schema: prata
+    ouro:
+      +materialized: table
+      +schema: ouro
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  anteparo:
+    +schema: referencia

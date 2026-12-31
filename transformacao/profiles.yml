@@ -1,0 +1,10 @@
+anteparo:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('ANTEPARO_BASE', '../dados/anteparo.duckdb') }}"
+      threads: 1
+      settings:
+        memory_limit: "2000MB"
+        preserve_insertion_order: false
