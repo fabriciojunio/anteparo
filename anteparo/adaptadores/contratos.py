@@ -149,7 +149,7 @@ class Contratos:
                 & (faixas[:, i + 1 : i + meses + 1].max(axis=1) == 2)
                 & (livre > 0.1 * limite)
             )
-            partes.append(((fatura[:, i + meses] - fatura[:, i]) / livre)[m])
+            partes.append((fatura[m, i + meses] - fatura[m, i]) / livre[m])
         return np.concatenate(partes)
 
 
@@ -174,6 +174,11 @@ def montar_variaveis(df: pd.DataFrame) -> pd.DataFrame:
     x["meses_sem_pagar"] = (pago <= 0).sum(axis=1)
     x["meses_sem_usar"] = (df[ATRASOS] == -2).sum(axis=1)
     return x.astype(float)
+
+
+def colunas(x: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Formato que o escore recebe: um vetor por variável, sem pandas no domínio."""
+    return {str(n): x[n].to_numpy(dtype=float) for n in x}
 
 
 def ler(caminho: Path) -> Contratos:
