@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: mart_panorama_mes
+    description: Carteira e inadimplência do país, com variação em doze meses.
+    data_tests:
+      - chave_unica:
+          arguments: {colunas: [mes, cliente]}
+    columns:
+      - name: inadimplencia
+        data_tests: [not_null, entre]
+      - name: ativo_problematico
+        data_tests: [entre]
+
+  - name: mart_produto_mes
+    description: Carteira e inadimplência por família de produto.
+    data_tests:
+      - chave_unica:
+          arguments: {colunas: [mes, cliente, produto]}
+    columns:
+      - name: inadimplencia
+        data_tests: [entre]
+      - name: parte
+        data_tests: [not_null, entre]
+
+  - name: mart_uf_mes
+    description: >
+      Inadimplência por estado, bruta e ajustada pela cesta de produtos do país,
+      para não comparar estado de crédito rural com estado de cartão.
+    data_tests:
+      - chave_unica:
+          arguments: {colunas: [mes, uf, cliente]}
+    columns:
+      - name: inadimplencia
+        data_tests: [entre]
+      - name: inadimplencia_ajustada
+        data_tests: [entre]
+
+  - name: mart_perfil
+    description: Carteira das famílias por renda, ocupação e produto.
+    data_tests:
+      - chave_unica:
+          arguments: {colunas: [mes, renda, ocupacao, produto]}
+    columns:
+      - name: carteira
+        data_tests: [not_null]
+
+  - name: mart_decomposicao
+    description: >
+      Quanto da mudança em doze meses vem de cada produto pagar pior e quanto vem
+      de a carteira ter ido para produtos mais arriscados.
+    data_tests:
+      - chave_unica:
+          arguments: {colunas: [mes, cliente, produto]}
+
+  - name: mart_economia_mes
+    description: Séries oficiais lado a lado, uma linha por mês.
+    columns:
+      - name: mes
+        data_tests: [unique, not_null]
