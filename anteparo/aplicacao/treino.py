@@ -20,15 +20,12 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import RepeatedStratifiedKFold, train_test_split
 
+from ..adaptadores.contratos import colunas
 from ..dominio.discriminacao import calibracao, discriminacao
 from ..dominio.escore import Escore, cortar
 
 SEMENTE = 7
 INFORMACAO_MINIMA = 0.02
-
-
-def colunas(x: pd.DataFrame, linhas: np.ndarray | slice = slice(None)) -> dict[str, np.ndarray]:
-    return {n: x[n].to_numpy(dtype=float)[linhas] for n in x}
 
 
 def ajustar_escore(x: pd.DataFrame, y: np.ndarray) -> Escore:
@@ -71,7 +68,11 @@ def ajustar_arvores(x: pd.DataFrame, y: np.ndarray) -> HistGradientBoostingClass
 
 
 def prever_todos(
-    x: pd.DataFrame, y: np.ndarray, com_sensiveis: pd.DataFrame, treino: np.ndarray, teste: np.ndarray
+    x: pd.DataFrame,
+    y: np.ndarray,
+    com_sensiveis: pd.DataFrame,
+    treino: np.ndarray,
+    teste: np.ndarray,
 ) -> dict[str, np.ndarray]:
     xt, yt, xs = x.iloc[treino], y[treino], x.iloc[teste]
     s = com_sensiveis
@@ -165,4 +166,6 @@ def treinar(
     s = com_sensiveis
     validacao = validar(x.iloc[treino], y[treino], s.iloc[treino], dobras, vezes)
     previsto = prever_todos(x, y, s, treino, lacrado)
-    return Resultado(ajustar_escore(x.iloc[treino], y[treino]), treino, lacrado, previsto, validacao)
+    return Resultado(
+        ajustar_escore(x.iloc[treino], y[treino]), treino, lacrado, previsto, validacao
+    )

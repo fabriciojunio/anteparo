@@ -63,7 +63,9 @@ def cortar(
     v, y = np.asarray(valores, dtype=float), np.asarray(mau, dtype=float)
     if not np.isfinite(v).all():
         raise ValueError(f"{nome} tem valor ausente")
-    cortes = [c for c in np.unique(np.quantile(v, np.linspace(0, 1, faixas + 1)[1:-1])) if c > v.min()]
+    cortes = [
+        c for c in np.unique(np.quantile(v, np.linspace(0, 1, faixas + 1)[1:-1])) if c > v.min()
+    ]
     # Variável de contagem concentra quase tudo no zero, e o quantil não corta.
     if len(np.unique(v)) <= faixas:
         cortes = list(np.unique(v)[1:])

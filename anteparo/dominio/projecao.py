@@ -60,7 +60,9 @@ class Previsao:
         return float(menor), float(maior)
 
 
-def _ajustar(x: np.ndarray, y: np.ndarray, freio: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _ajustar(
+    x: np.ndarray, y: np.ndarray, freio: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Mínimos quadrados com freio (ridge), em variáveis padronizadas."""
     media, escala = x.mean(axis=0), x.std(axis=0)
     escala = np.where(escala > 0, escala, 1.0)

@@ -40,9 +40,7 @@ def da_historia(taxa: np.ndarray, meses: int = 12, corte: float = 0.25) -> tuple
         "base": razoes[n : len(razoes) - n],
         "adverso": razoes[len(razoes) - n :],
     }
-    return tuple(
-        Cenario(nome, len(g) / len(razoes), float(g.mean())) for nome, g in grupos.items()
-    )
+    return tuple(Cenario(nome, len(g) / len(razoes), float(g.mean())) for nome, g in grupos.items())
 
 
 def aplicar(p: np.ndarray, cenario: Cenario) -> np.ndarray:
