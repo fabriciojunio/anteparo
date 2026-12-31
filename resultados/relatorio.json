@@ -1,0 +1,1188 @@
+{
+ "clientes": 29965,
+ "comparacao": {
+  "clientes_no_treino": 22473,
+  "clientes_lacrados": 7492,
+  "candidatos": {
+   "regra": {
+    "gini": 0.4129540115284429,
+    "ks": 0.38550045426481677,
+    "gini_na_validacao": 0.39370227558440796,
+    "desvio_na_validacao": 0.01414740158593763,
+    "brier": 0.14062861988541397,
+    "erro_de_calibracao": 0.0049853222631543685,
+    "previsto_sobre_observado": 1.012104931088397
+   },
+   "escore": {
+    "gini": 0.5533380710307241,
+    "ks": 0.4223711672310688,
+    "gini_na_validacao": 0.5287458961339581,
+    "desvio_na_validacao": 0.014959169884840093,
+    "brier": 0.1348985376951212,
+    "erro_de_calibracao": 0.018528538819717454,
+    "previsto_sobre_observado": 1.011075702967927
+   },
+   "árvores": {
+    "gini": 0.5861910112220157,
+    "ks": 0.44721182304307394,
+    "gini_na_validacao": 0.5635507580904968,
+    "desvio_na_validacao": 0.014213663661585295,
+    "brier": 0.13167811826468903,
+    "erro_de_calibracao": 0.010465900963173706,
+    "previsto_sobre_observado": 1.012470399985649
+   },
+   "árvores com dados sensíveis": {
+    "gini": 0.5873396995194347,
+    "ks": 0.44984147253755186,
+    "gini_na_validacao": 0.5663429693254074,
+    "desvio_na_validacao": 0.014472066153381135,
+    "brier": 0.13140603244732743,
+    "erro_de_calibracao": 0.009946006124548757,
+    "previsto_sobre_observado": 1.011551101840031
+   }
+  },
+  "diferencas": {
+   "escore menos regra": {
+    "gini": 0.14038405950228117,
+    "menor": 0.12309624861749294,
+    "maior": 0.15835391148601774
+   },
+   "árvores menos escore": {
+    "gini": 0.03285294019129159,
+    "menor": 0.02097555792145071,
+    "maior": 0.045417904659627126
+   },
+   "ganho dos dados sensíveis": {
+    "gini": 0.0011486882974189871,
+    "menor": -0.002742328796072013,
+    "maior": 0.005472894320120163
+   }
+  }
+ },
+ "calibracao": [
+  {
+   "clientes": 682,
+   "previsto": 0.07283933773651348,
+   "observado": 0.05865102639296188
+  },
+  {
+   "clientes": 721,
+   "previsto": 0.08739688822136996,
+   "observado": 0.07212205270457697
+  },
+  {
+   "clientes": 819,
+   "previsto": 0.09900958156486617,
+   "observado": 0.07936507936507936
+  },
+  {
+   "clientes": 757,
+   "previsto": 0.11155128504116957,
+   "observado": 0.11756935270805813
+  },
+  {
+   "clientes": 730,
+   "previsto": 0.1241503134863513,
+   "observado": 0.13972602739726028
+  },
+  {
+   "clientes": 783,
+   "previsto": 0.14215162518016675,
+   "observado": 0.1583652618135377
+  },
+  {
+   "clientes": 749,
+   "previsto": 0.18409166671077123,
+   "observado": 0.19225634178905207
+  },
+  {
+   "clientes": 748,
+   "previsto": 0.285035159571974,
+   "observado": 0.2553475935828877
+  },
+  {
+   "clientes": 743,
+   "previsto": 0.4463054276900419,
+   "observado": 0.4199192462987887
+  },
+  {
+   "clientes": 760,
+   "previsto": 0.6756716037343551,
+   "observado": 0.7092105263157895
+  }
+ ],
+ "tabela_de_pontos": [
+  {
+   "variavel": "limite",
+   "faixa": "menos de 30000",
+   "pontos": 38
+  },
+  {
+   "variavel": "limite",
+   "faixa": "de 30000 até 50000",
+   "pontos": 38
+  },
+  {
+   "variavel": "limite",
+   "faixa": "de 50000 até 70000",
+   "pontos": 49
+  },
+  {
+   "variavel": "limite",
+   "faixa": "de 70000 até 100000",
+   "pontos": 51
+  },
+  {
+   "variavel": "limite",
+   "faixa": "de 100000 até 140000",
+   "pontos": 52
+  },
+  {
+   "variavel": "limite",
+   "faixa": "de 140000 até 180000",
+   "pontos": 61
+  },
+  {
+   "variavel": "limite",
+   "faixa": "de 180000 até 210000",
+   "pontos": 62
+  },
+  {
+   "variavel": "limite",
+   "faixa": "de 210000 até 270000",
+   "pontos": 64
+  },
+  {
+   "variavel": "limite",
+   "faixa": "de 270000 até 360000",
+   "pontos": 70
+  },
+  {
+   "variavel": "limite",
+   "faixa": "360000 ou mais",
+   "pontos": 73
+  },
+  {
+   "variavel": "atraso_atual",
+   "faixa": "menos de 1",
+   "pontos": 75
+  },
+  {
+   "variavel": "atraso_atual",
+   "faixa": "de 1 até 2",
+   "pontos": 35
+  },
+  {
+   "variavel": "atraso_atual",
+   "faixa": "2 ou mais",
+   "pontos": -17
+  },
+  {
+   "variavel": "maior_atraso",
+   "faixa": "menos de 1",
+   "pontos": 64
+  },
+  {
+   "variavel": "maior_atraso",
+   "faixa": "de 1 até 2",
+   "pontos": 54
+  },
+  {
+   "variavel": "maior_atraso",
+   "faixa": "2 ou mais",
+   "pontos": 43
+  },
+  {
+   "variavel": "meses_em_atraso",
+   "faixa": "menos de 1",
+   "pontos": 65
+  },
+  {
+   "variavel": "meses_em_atraso",
+   "faixa": "de 1 até 2",
+   "pontos": 50
+  },
+  {
+   "variavel": "meses_em_atraso",
+   "faixa": "de 2 até 3",
+   "pontos": 45
+  },
+  {
+   "variavel": "meses_em_atraso",
+   "faixa": "de 3 até 4",
+   "pontos": 39
+  },
+  {
+   "variavel": "meses_em_atraso",
+   "faixa": "de 4 até 6",
+   "pontos": 36
+  },
+  {
+   "variavel": "meses_em_atraso",
+   "faixa": "6 ou mais",
+   "pontos": 29
+  },
+  {
+   "variavel": "uso_do_limite",
+   "faixa": "menos de 0.31647",
+   "pontos": 58
+  },
+  {
+   "variavel": "uso_do_limite",
+   "faixa": "de 0.31647 até 0.526558",
+   "pontos": 55
+  },
+  {
+   "variavel": "uso_do_limite",
+   "faixa": "de 0.526558 até 0.981649",
+   "pontos": 54
+  },
+  {
+   "variavel": "uso_do_limite",
+   "faixa": "0.981649 ou mais",
+   "pontos": 52
+  },
+  {
+   "variavel": "uso_medio_do_limite",
+   "faixa": "menos de 0.288903",
+   "pontos": 60
+  },
+  {
+   "variavel": "uso_medio_do_limite",
+   "faixa": "de 0.288903 até 0.456229",
+   "pontos": 58
+  },
+  {
+   "variavel": "uso_medio_do_limite",
+   "faixa": "de 0.456229 até 0.614391",
+   "pontos": 54
+  },
+  {
+   "variavel": "uso_medio_do_limite",
+   "faixa": "de 0.614391 até 0.760739",
+   "pontos": 53
+  },
+  {
+   "variavel": "uso_medio_do_limite",
+   "faixa": "de 0.760739 até 0.891687",
+   "pontos": 49
+  },
+  {
+   "variavel": "uso_medio_do_limite",
+   "faixa": "0.891687 ou mais",
+   "pontos": 47
+  },
+  {
+   "variavel": "crescimento_da_fatura",
+   "faixa": "menos de -0.048857",
+   "pontos": 49
+  },
+  {
+   "variavel": "crescimento_da_fatura",
+   "faixa": "de -0.048857 até -0.0130014",
+   "pontos": 53
+  },
+  {
+   "variavel": "crescimento_da_fatura",
+   "faixa": "de -0.0130014 até 0.00704516",
+   "pontos": 55
+  },
+  {
+   "variavel": "crescimento_da_fatura",
+   "faixa": "0.00704516 ou mais",
+   "pontos": 60
+  },
+  {
+   "variavel": "pago_no_semestre",
+   "faixa": "menos de 0.0163638",
+   "pontos": 33
+  },
+  {
+   "variavel": "pago_no_semestre",
+   "faixa": "de 0.0163638 até 0.30842",
+   "pontos": 55
+  },
+  {
+   "variavel": "pago_no_semestre",
+   "faixa": "de 0.30842 até 0.516412",
+   "pontos": 60
+  },
+  {
+   "variavel": "pago_no_semestre",
+   "faixa": "0.516412 ou mais",
+   "pontos": 81
+  },
+  {
+   "variavel": "meses_sem_pagar",
+   "faixa": "menos de 1",
+   "pontos": 64
+  },
+  {
+   "variavel": "meses_sem_pagar",
+   "faixa": "de 1 até 2",
+   "pontos": 50
+  },
+  {
+   "variavel": "meses_sem_pagar",
+   "faixa": "de 2 até 6",
+   "pontos": 48
+  },
+  {
+   "variavel": "meses_sem_pagar",
+   "faixa": "6 ou mais",
+   "pontos": 43
+  }
+ ],
+ "informacao": [
+  {
+   "variavel": "atraso_atual",
+   "valor": 0.8486676557087884
+  },
+  {
+   "variavel": "meses_em_atraso",
+   "valor": 0.8411779740388589
+  },
+  {
+   "variavel": "maior_atraso",
+   "valor": 0.7238655797479401
+  },
+  {
+   "variavel": "meses_sem_pagar",
+   "valor": 0.24573572761267562
+  },
+  {
+   "variavel": "limite",
+   "valor": 0.16612359216442116
+  },
+  {
+   "variavel": "uso_medio_do_limite",
+   "valor": 0.08647989796285568
+  },
+  {
+   "variavel": "crescimento_da_fatura",
+   "valor": 0.05739201639489551
+  },
+  {
+   "variavel": "uso_do_limite",
+   "valor": 0.050684438412358604
+  },
+  {
+   "variavel": "pago_no_semestre",
+   "valor": 0.038774534305942174
+  }
+ ],
+ "justica": {
+  "sexo": {
+   "razao_de_nao_sinalizados": 0.9672831799601296,
+   "passa_quatro_quintos": true,
+   "distancia_nos_encontrados": 0.024437058330338934,
+   "distancia_na_calibracao": 0.071715675054008,
+   "grupos": [
+    {
+     "grupo": "homem",
+     "clientes": 2862,
+     "inadimplencia": 0.24109014675052412,
+     "sinalizados": 0.2169811320754717,
+     "encontrados": 0.527536231884058,
+     "alarmes_falsos": 0.11832412523020258,
+     "previsto_sobre_observado": 0.9692055139134761,
+     "gini": 0.5572283609576427
+    },
+    {
+     "grupo": "mulher",
+     "clientes": 4630,
+     "inadimplencia": 0.20907127429805616,
+     "sinalizados": 0.19049676025917928,
+     "encontrados": 0.503099173553719,
+     "alarmes_falsos": 0.10786455488803932,
+     "previsto_sobre_observado": 1.040921188967484,
+     "gini": 0.5491122811451992
+    }
+   ]
+  },
+  "idade": {
+   "razao_de_nao_sinalizados": 0.943431114657946,
+   "passa_quatro_quintos": true,
+   "distancia_nos_encontrados": 0.040920866698068714,
+   "distancia_na_calibracao": 0.17746153156575672,
+   "grupos": [
+    {
+     "grupo": "30 a 39",
+     "clientes": 2752,
+     "inadimplencia": 0.19186046511627908,
+     "sinalizados": 0.17659883720930233,
+     "encontrados": 0.4962121212121212,
+     "alarmes_falsos": 0.10071942446043165,
+     "previsto_sobre_observado": 1.0862523814680738,
+     "gini": 0.5623373460322652
+    },
+    {
+     "grupo": "40 a 49",
+     "clientes": 1582,
+     "inadimplencia": 0.22945638432364096,
+     "sinalizados": 0.19911504424778761,
+     "encontrados": 0.4986225895316804,
+     "alarmes_falsos": 0.10992616899097621,
+     "previsto_sobre_observado": 0.9427810086733838,
+     "gini": 0.5542410457020048
+    },
+    {
+     "grupo": "50 ou mais",
+     "clientes": 716,
+     "inadimplencia": 0.26256983240223464,
+     "sinalizados": 0.21927374301675978,
+     "encontrados": 0.5159574468085106,
+     "alarmes_falsos": 0.11363636363636363,
+     "previsto_sobre_observado": 0.9087908499023171,
+     "gini": 0.5169346389426177
+    },
+    {
+     "grupo": "até 29",
+     "clientes": 2442,
+     "inadimplencia": 0.2371007371007371,
+     "sinalizados": 0.22317772317772316,
+     "encontrados": 0.5371329879101899,
+     "alarmes_falsos": 0.12560386473429952,
+     "previsto_sobre_observado": 1.0185493474535516,
+     "gini": 0.549074468075244
+    }
+   ]
+  },
+  "escolaridade": {
+   "razao_de_nao_sinalizados": 0.8049174382240836,
+   "passa_quatro_quintos": true,
+   "distancia_nos_encontrados": 0.5507692307692308,
+   "distancia_na_calibracao": 2.113806749035651,
+   "grupos": [
+    {
+     "grupo": "ensino médio",
+     "clientes": 1249,
+     "inadimplencia": 0.2602081665332266,
+     "sinalizados": 0.2465972778222578,
+     "encontrados": 0.5507692307692308,
+     "alarmes_falsos": 0.1396103896103896,
+     "previsto_sobre_observado": 0.968847629837139,
+     "gini": 0.5475091575091575
+    },
+    {
+     "grupo": "graduação",
+     "clientes": 3468,
+     "inadimplencia": 0.23442906574394465,
+     "sinalizados": 0.22087658592848905,
+     "encontrados": 0.5387453874538746,
+     "alarmes_falsos": 0.12354048964218456,
+     "previsto_sobre_observado": 1.0137311980161476,
+     "gini": 0.546219970674283
+    },
+    {
+     "grupo": "outra",
+     "clientes": 125,
+     "inadimplencia": 0.048,
+     "sinalizados": 0.064,
+     "encontrados": 0.0,
+     "alarmes_falsos": 0.06722689075630252,
+     "previsto_sobre_observado": 3.0826543788727903,
+     "gini": -0.06582633053221287
+    },
+    {
+     "grupo": "pós-graduação",
+     "clientes": 2650,
+     "inadimplencia": 0.1939622641509434,
+     "sinalizados": 0.1588679245283019,
+     "encontrados": 0.45525291828793774,
+     "alarmes_falsos": 0.08754681647940075,
+     "previsto_sobre_observado": 1.009394252068849,
+     "gini": 0.5569239204884944
+    }
+   ]
+  }
+ },
+ "migracao": {
+  "faixas": [
+   "em dia",
+   "em atraso",
+   "inadimplente"
+  ],
+  "matriz": [
+   [
+    0.9505909853526119,
+    0.049409014647388165,
+    0.0
+   ],
+   [
+    0.3020361990950226,
+    0.6366354234001292,
+    0.06132837750484809
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "chance_12m": [
+   0.06898012097872902,
+   0.2095631830976106,
+   1.0
+  ],
+  "menor": [
+   0.06445300410696729,
+   0.19666619915339784,
+   1.0
+  ],
+  "maior": [
+   0.0736789136831348,
+   0.2225865439216842,
+   1.0
+  ],
+  "memoria": [
+   {
+    "agora": "em dia",
+    "mes_anterior": "em dia",
+    "n": 76600,
+    "chance_de_piorar": 0.05616187989556136
+   },
+   {
+    "agora": "em dia",
+    "mes_anterior": "em atraso",
+    "n": 2513,
+    "chance_de_piorar": 0.02865101472343812
+   },
+   {
+    "agora": "em atraso",
+    "mes_anterior": "em dia",
+    "n": 3741,
+    "chance_de_piorar": 0.07217321571772253
+   },
+   {
+    "agora": "em atraso",
+    "mes_anterior": "em atraso",
+    "n": 5571,
+    "chance_de_piorar": 0.05690181295997128
+   }
+  ],
+  "conferencia": [
+   {
+    "faixa": "em dia",
+    "clientes": 26456,
+    "previsto": 0.0019308518883907342,
+    "observado": 0.004838221953432114
+   },
+   {
+    "faixa": "em atraso",
+    "clientes": 3161,
+    "previsto": 0.08112152634081482,
+    "observado": 0.11167352103764631
+   }
+  ]
+ },
+ "provisao": {
+  "estagios": [
+   {
+    "estagio": "estágio 1",
+    "contratos": 22362,
+    "exposicao": 2117498162.1203978,
+    "provisao": 71356554.87693918,
+    "cobertura": 0.03369852033566108
+   },
+   {
+    "estagio": "estágio 2",
+    "contratos": 7140,
+    "exposicao": 483674049.4811853,
+    "provisao": 73864816.44223073,
+    "cobertura": 0.15271610399909213
+   },
+   {
+    "estagio": "estágio 3",
+    "contratos": 463,
+    "exposicao": 23981190.0,
+    "provisao": 15587773.5,
+    "cobertura": 0.65
+   },
+   {
+    "estagio": "total",
+    "contratos": 29965,
+    "exposicao": 2625153401.601583,
+    "provisao": 160809144.81916994,
+    "cobertura": 0.06125704681526866
+   }
+  ],
+  "cenarios": [
+   {
+    "cenario": "favorável",
+    "peso": 0.25149700598802394,
+    "razao": 0.8516488871026285,
+    "provisao": 141307905.93629357,
+    "cobertura": 0.0538284375496239,
+    "parte_no_estagio_2": 0.22566327381945603
+   },
+   {
+    "cenario": "base",
+    "peso": 0.49700598802395207,
+    "razao": 0.989324070956774,
+    "provisao": 159521486.59195495,
+    "cobertura": 0.06076653901239916,
+    "parte_no_estagio_2": 0.23827799098948774
+   },
+   {
+    "cenario": "adverso",
+    "peso": 0.25149700598802394,
+    "razao": 1.234918166963829,
+    "provisao": 190820569.8326914,
+    "cobertura": 0.07268930254371933,
+    "parte_no_estagio_2": 0.25760053395628235
+   }
+  ],
+  "provisao_ponderada": 162812451.31394988,
+  "sensibilidade": [
+   {
+    "hipotese": "perda depois da cobrança",
+    "valor": "45%",
+    "provisao": 111329407.95173302,
+    "variacao": -0.3076923076923077
+   },
+   {
+    "hipotese": "perda depois da cobrança",
+    "valor": "85%",
+    "provisao": 210288881.68660682,
+    "variacao": 0.3076923076923075
+   },
+   {
+    "hipotese": "meses de exposição",
+    "valor": "12",
+    "provisao": 144176021.23390228,
+    "variacao": -0.1034339409240167
+   },
+   {
+    "hipotese": "juros ao ano",
+    "valor": "12%",
+    "provisao": 165485972.51615727,
+    "variacao": 0.029083095381462476
+   },
+   {
+    "hipotese": "juros ao ano",
+    "valor": "30%",
+    "provisao": 152703154.58239132,
+    "variacao": -0.050407520330350675
+   },
+   {
+    "hipotese": "razão para o estágio 2",
+    "valor": "1,5",
+    "provisao": 164704699.1094408,
+    "variacao": 0.024224706217121028
+   },
+   {
+    "hipotese": "razão para o estágio 2",
+    "valor": "3",
+    "provisao": 158322770.29482937,
+    "variacao": -0.0154616488206345
+   },
+   {
+    "hipotese": "consumo do limite livre",
+    "valor": "zero",
+    "provisao": 110118694.01186073,
+    "variacao": -0.3152211950651854
+   }
+  ],
+  "hipoteses": {
+   "lgd": 0.65,
+   "meses_de_exposicao": 24,
+   "juros_ao_ano": 0.18
+  },
+  "criterio": {
+   "razao": 2.0,
+   "diferenca": 0.03
+  },
+  "consumo_do_limite": 0.3117246544982441,
+  "erro_se_usar_um_mes": 1.9279482708903273
+ },
+ "projecao": {
+  "horizonte": 6,
+  "meses_testados": 95,
+  "erro_do_modelo": 0.3349227706911689,
+  "erro_do_palpite": 0.46642105263157885,
+  "ganho": 0.28193041715953393,
+  "ganho_menor": -0.0039905840340393834,
+  "ganho_maior": 0.5675398832830331,
+  "mes_base": "2026-11",
+  "taxa_atual": 8.36,
+  "previsao": 8.391468888758626,
+  "serie": [
+   {
+    "mes": "2019-01",
+    "real": 4.89,
+    "modelo": 5.153
+   },
+   {
+    "mes": "2019-02",
+    "real": 4.78,
+    "modelo": 4.997
+   },
+   {
+    "mes": "2019-03",
+    "real": 4.81,
+    "modelo": 4.852
+   },
+   {
+    "mes": "2019-04",
+    "real": 4.81,
+    "modelo": 4.811
+   },
+   {
+    "mes": "2019-05",
+    "real": 4.89,
+    "modelo": 4.703
+   },
+   {
+    "mes": "2019-06",
+    "real": 4.87,
+    "modelo": 4.808
+   },
+   {
+    "mes": "2019-07",
+    "real": 4.92,
+    "modelo": 4.924
+   },
+   {
+    "mes": "2019-08",
+    "real": 4.95,
+    "modelo": 4.878
+   },
+   {
+    "mes": "2019-09",
+    "real": 5.07,
+    "modelo": 4.962
+   },
+   {
+    "mes": "2019-10",
+    "real": 5.07,
+    "modelo": 4.94
+   },
+   {
+    "mes": "2019-11",
+    "real": 5.06,
+    "modelo": 5.076
+   },
+   {
+    "mes": "2019-12",
+    "real": 5.1,
+    "modelo": 5.084
+   },
+   {
+    "mes": "2020-01",
+    "real": 5.05,
+    "modelo": 5.322
+   },
+   {
+    "mes": "2020-02",
+    "real": 5.17,
+    "modelo": 5.33
+   },
+   {
+    "mes": "2020-03",
+    "real": 5.29,
+    "modelo": 5.516
+   },
+   {
+    "mes": "2020-04",
+    "real": 5.6,
+    "modelo": 5.317
+   },
+   {
+    "mes": "2020-05",
+    "real": 5.69,
+    "modelo": 5.202
+   },
+   {
+    "mes": "2020-06",
+    "real": 5.39,
+    "modelo": 5.077
+   },
+   {
+    "mes": "2020-07",
+    "real": 5.2,
+    "modelo": 4.882
+   },
+   {
+    "mes": "2020-08",
+    "real": 4.95,
+    "modelo": 4.965
+   },
+   {
+    "mes": "2020-09",
+    "real": 4.73,
+    "modelo": 5.047
+   },
+   {
+    "mes": "2020-10",
+    "real": 4.59,
+    "modelo": 5.575
+   },
+   {
+    "mes": "2020-11",
+    "real": 4.36,
+    "modelo": 5.479
+   },
+   {
+    "mes": "2020-12",
+    "real": 4.23,
+    "modelo": 4.826
+   },
+   {
+    "mes": "2021-01",
+    "real": 4.2,
+    "modelo": 4.11
+   },
+   {
+    "mes": "2021-02",
+    "real": 4.13,
+    "modelo": 3.817
+   },
+   {
+    "mes": "2021-03",
+    "real": 4.09,
+    "modelo": 3.552
+   },
+   {
+    "mes": "2021-04",
+    "real": 4.1,
+    "modelo": 3.681
+   },
+   {
+    "mes": "2021-05",
+    "real": 4.17,
+    "modelo": 3.71
+   },
+   {
+    "mes": "2021-06",
+    "real": 4.1,
+    "modelo": 3.877
+   },
+   {
+    "mes": "2021-07",
+    "real": 4.16,
+    "modelo": 4.048
+   },
+   {
+    "mes": "2021-08",
+    "real": 4.2,
+    "modelo": 4.044
+   },
+   {
+    "mes": "2021-09",
+    "real": 4.29,
+    "modelo": 3.966
+   },
+   {
+    "mes": "2021-10",
+    "real": 4.31,
+    "modelo": 3.867
+   },
+   {
+    "mes": "2021-11",
+    "real": 4.34,
+    "modelo": 4.038
+   },
+   {
+    "mes": "2021-12",
+    "real": 4.45,
+    "modelo": 4.302
+   },
+   {
+    "mes": "2022-01",
+    "real": 4.72,
+    "modelo": 4.627
+   },
+   {
+    "mes": "2022-02",
+    "real": 4.81,
+    "modelo": 4.866
+   },
+   {
+    "mes": "2022-03",
+    "real": 4.94,
+    "modelo": 5.032
+   },
+   {
+    "mes": "2022-04",
+    "real": 5.13,
+    "modelo": 5.187
+   },
+   {
+    "mes": "2022-05",
+    "real": 5.35,
+    "modelo": 5.313
+   },
+   {
+    "mes": "2022-06",
+    "real": 5.34,
+    "modelo": 5.358
+   },
+   {
+    "mes": "2022-07",
+    "real": 5.56,
+    "modelo": 5.518
+   },
+   {
+    "mes": "2022-08",
+    "real": 5.72,
+    "modelo": 5.642
+   },
+   {
+    "mes": "2022-09",
+    "real": 5.8,
+    "modelo": 5.742
+   },
+   {
+    "mes": "2022-10",
+    "real": 5.91,
+    "modelo": 5.775
+   },
+   {
+    "mes": "2022-11",
+    "real": 5.92,
+    "modelo": 5.956
+   },
+   {
+    "mes": "2022-12",
+    "real": 6.02,
+    "modelo": 5.828
+   },
+   {
+    "mes": "2023-01",
+    "real": 6.22,
+    "modelo": 6.105
+   },
+   {
+    "mes": "2023-02",
+    "real": 6.25,
+    "modelo": 6.233
+   },
+   {
+    "mes": "2023-03",
+    "real": 6.19,
+    "modelo": 6.289
+   },
+   {
+    "mes": "2023-04",
+    "real": 6.35,
+    "modelo": 6.283
+   },
+   {
+    "mes": "2023-05",
+    "real": 6.47,
+    "modelo": 6.163
+   },
+   {
+    "mes": "2023-06",
+    "real": 6.42,
+    "modelo": 6.198
+   },
+   {
+    "mes": "2023-07",
+    "real": 6.31,
+    "modelo": 6.404
+   },
+   {
+    "mes": "2023-08",
+    "real": 6.2,
+    "modelo": 6.366
+   },
+   {
+    "mes": "2023-09",
+    "real": 6.07,
+    "modelo": 6.375
+   },
+   {
+    "mes": "2023-10",
+    "real": 6.05,
+    "modelo": 6.572
+   },
+   {
+    "mes": "2023-11",
+    "real": 5.91,
+    "modelo": 6.67
+   },
+   {
+    "mes": "2023-12",
+    "real": 5.73,
+    "modelo": 6.689
+   },
+   {
+    "mes": "2024-01",
+    "real": 5.7,
+    "modelo": 6.505
+   },
+   {
+    "mes": "2024-02",
+    "real": 5.66,
+    "modelo": 6.223
+   },
+   {
+    "mes": "2024-03",
+    "real": 5.58,
+    "modelo": 5.952
+   },
+   {
+    "mes": "2024-04",
+    "real": 5.63,
+    "modelo": 5.869
+   },
+   {
+    "mes": "2024-05",
+    "real": 5.72,
+    "modelo": 5.716
+   },
+   {
+    "mes": "2024-06",
+    "real": 5.59,
+    "modelo": 5.463
+   },
+   {
+    "mes": "2024-07",
+    "real": 5.65,
+    "modelo": 5.275
+   },
+   {
+    "mes": "2024-08",
+    "real": 5.65,
+    "modelo": 5.189
+   },
+   {
+    "mes": "2024-09",
+    "real": 5.69,
+    "modelo": 5.117
+   },
+   {
+    "mes": "2024-10",
+    "real": 5.59,
+    "modelo": 5.189
+   },
+   {
+    "mes": "2024-11",
+    "real": 5.47,
+    "modelo": 5.263
+   },
+   {
+    "mes": "2024-12",
+    "real": 5.4,
+    "modelo": 5.116
+   },
+   {
+    "mes": "2025-01",
+    "real": 5.74,
+    "modelo": 5.259
+   },
+   {
+    "mes": "2025-02",
+    "real": 5.81,
+    "modelo": 5.382
+   },
+   {
+    "mes": "2025-03",
+    "real": 5.91,
+    "modelo": 5.515
+   },
+   {
+    "mes": "2025-04",
+    "real": 6.21,
+    "modelo": 5.466
+   },
+   {
+    "mes": "2025-05",
+    "real": 6.38,
+    "modelo": 5.413
+   },
+   {
+    "mes": "2025-06",
+    "real": 6.5,
+    "modelo": 5.441
+   },
+   {
+    "mes": "2025-07",
+    "real": 6.73,
+    "modelo": 5.917
+   },
+   {
+    "mes": "2025-08",
+    "real": 6.97,
+    "modelo": 6.061
+   },
+   {
+    "mes": "2025-09",
+    "real": 6.89,
+    "modelo": 6.187
+   },
+   {
+    "mes": "2025-10",
+    "real": 6.86,
+    "modelo": 6.459
+   },
+   {
+    "mes": "2025-11",
+    "real": 6.94,
+    "modelo": 6.622
+   },
+   {
+    "mes": "2025-12",
+    "real": 7.06,
+    "modelo": 6.703
+   },
+   {
+    "mes": "2026-01",
+    "real": 7.17,
+    "modelo": 6.888
+   },
+   {
+    "mes": "2026-02",
+    "real": 7.42,
+    "modelo": 7.038
+   },
+   {
+    "mes": "2026-03",
+    "real": 7.25,
+    "modelo": 6.954
+   },
+   {
+    "mes": "2026-04",
+    "real": 7.37,
+    "modelo": 6.962
+   },
+   {
+    "mes": "2026-05",
+    "real": 7.56,
+    "modelo": 7.043
+   },
+   {
+    "mes": "2026-06",
+    "real": 7.38,
+    "modelo": 7.146
+   },
+   {
+    "mes": "2026-07",
+    "real": 7.79,
+    "modelo": 7.232
+   },
+   {
+    "mes": "2026-08",
+    "real": 8.04,
+    "modelo": 7.51
+   },
+   {
+    "mes": "2026-09",
+    "real": 8.11,
+    "modelo": 7.329
+   },
+   {
+    "mes": "2026-10",
+    "real": 8.21,
+    "modelo": 7.415
+   },
+   {
+    "mes": "2026-11",
+    "real": 8.36,
+    "modelo": 7.581
+   }
+  ]
+ }
+}
