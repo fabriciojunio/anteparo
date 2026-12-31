@@ -14,6 +14,8 @@ vars:
   # Pasta com um Parquet por mês e as séries do Banco Central. A linha de
   # comando troca nos testes, que usam uma amostra real.
   bronze: "../dados/bronze"
+  # Quantos estados cada mês precisa ter. A amostra dos testes tem um.
+  estados: 27
 
 models:
   anteparo:
