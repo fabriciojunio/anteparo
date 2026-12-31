@@ -5,13 +5,17 @@ O escore aprende quem atrasa no mês seguinte. A norma pede a chance de chegar a
 pode entrar na provisão. O que ela traz é a posição de cada cliente dentro da
 própria faixa de atraso.
 
-`ancorar` desloca as chances em log-odds até a média da faixa bater com a da
+`Ancora` desloca as chances em log-odds até a média da faixa bater com a da
 matriz. A ordem dos clientes não muda, só o nível.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
+
+from .migracao import ABSORVENTE
 
 _MENOR = 1e-9
 
@@ -42,14 +46,28 @@ def deslocamento(p: np.ndarray, media: float) -> float:
     return (menor + maior) / 2
 
 
-def ancorar(escore: np.ndarray, faixa: np.ndarray, media_da_faixa: np.ndarray) -> np.ndarray:
-    """Chance de 12 meses por cliente, com a média de cada faixa preservada."""
-    escore, faixa = np.asarray(escore, dtype=float), np.asarray(faixa)
-    saida = np.ones_like(escore)
-    for f in np.unique(faixa):
-        media = float(media_da_faixa[f])
-        if media >= 1:
-            continue
-        m = faixa == f
-        saida[m] = sigmoide(logito(escore[m]) + deslocamento(escore[m], media))
-    return saida
+@dataclass(frozen=True)
+class Ancora:
+    """O deslocamento de cada faixa, para pontuar depois um cliente sozinho."""
+
+    deslocamentos: dict[int, float]
+
+    @classmethod
+    def ajustar(cls, escore: np.ndarray, faixa: np.ndarray, media_da_faixa: np.ndarray) -> Ancora:
+        escore, faixa = np.asarray(escore, dtype=float), np.asarray(faixa)
+        return cls(
+            {
+                int(f): deslocamento(escore[faixa == f], float(media_da_faixa[f]))
+                for f in np.unique(faixa)
+                if f != ABSORVENTE
+            }
+        )
+
+    def aplicar(self, escore: np.ndarray, faixa: np.ndarray) -> np.ndarray:
+        """Chance de 12 meses por cliente. Quem já inadimpliu tem chance 1."""
+        escore, faixa = np.asarray(escore, dtype=float), np.asarray(faixa)
+        faltam = set(np.unique(faixa).tolist()) - {*self.deslocamentos, ABSORVENTE}
+        if faltam:
+            raise ValueError(f"faixa sem ancoragem: {sorted(faltam)}")
+        soma = np.array([self.deslocamentos.get(int(f), 0.0) for f in faixa])
+        return np.where(faixa == ABSORVENTE, 1.0, sigmoide(logito(escore) + soma))

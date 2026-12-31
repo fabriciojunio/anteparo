@@ -10,11 +10,11 @@ from dataclasses import asdict, dataclass, replace
 
 import numpy as np
 
-from ..adaptadores.contratos import Contratos
-from ..dominio.ancora import ancorar
+from ..adaptadores.contratos import Contratos, colunas
+from ..dominio.ancora import Ancora
 from ..dominio.cenarios import Cenario, aplicar
 from ..dominio.escore import Escore
-from ..dominio.migracao import Migracao
+from ..dominio.migracao import ABSORVENTE
 from ..dominio.perda_esperada import (
     CriterioDeTransferencia,
     Provisao,
@@ -22,7 +22,6 @@ from ..dominio.perda_esperada import (
     curva_individual,
     provisionar,
 )
-from .treino import colunas
 
 
 @dataclass(frozen=True)
@@ -42,6 +41,8 @@ class Hipoteses:
 
 @dataclass(frozen=True)
 class Carteira:
+    """Tudo que a provisão precisa saber de cada contrato."""
+
     chance_12m: np.ndarray
     chance_antes: np.ndarray
     faixa: np.ndarray
@@ -51,21 +52,42 @@ class Carteira:
     consumo: float
 
     @classmethod
-    def montar(cls, contratos: Contratos, escore: Escore, migracao: Migracao, meses: int) -> Carteira:
-        faixas = contratos.faixas
-        curva = migracao.chance_acumulada(max(meses, 12))
-        em_12 = curva[11]
-        faixa = faixas[:, -1]
+    def montar(
+        cls,
+        contratos: Contratos,
+        escore: Escore,
+        ancora: Ancora,
+        curva: np.ndarray,
+        consumo: float,
+    ) -> Carteira:
+        chance = escore.chance(colunas(contratos.variaveis))
+        return cls.de_partes(
+            chance, contratos.faixas, contratos.limite, contratos.saldo, ancora, curva, consumo
+        )
+
+    @classmethod
+    def de_partes(
+        cls,
+        chance_do_escore: np.ndarray,
+        faixas: np.ndarray,
+        limite: np.ndarray,
+        saldo: np.ndarray,
+        ancora: Ancora,
+        curva: np.ndarray,
+        consumo: float,
+    ) -> Carteira:
+        """`curva` tem a chance acumulada, uma linha por mês e uma coluna por faixa."""
+        em_12, faixa = curva[11], faixas[:, -1]
         return cls(
-            chance_12m=ancorar(escore.chance(colunas(contratos.variaveis)), faixa, em_12),
+            chance_12m=ancora.aplicar(chance_do_escore, faixa),
             # A base não diz quando o cartão foi contratado. A situação mais
             # antiga conhecida, cinco meses antes, faz o papel da origem.
             chance_antes=em_12[faixas[:, 0]],
             faixa=faixa,
             curva_da_faixa=curva.T[faixa],
-            saldo=contratos.saldo,
-            livre=np.maximum(contratos.limite - contratos.saldo, 0.0),
-            consumo=float(np.clip(contratos.consumo_ate_inadimplir(), 0, 1).mean()),
+            saldo=saldo,
+            livre=np.maximum(limite - saldo, 0.0),
+            consumo=consumo,
         )
 
     def provisionar(
@@ -75,7 +97,7 @@ class Carteira:
         p = np.where(self.chance_12m >= 1, 1.0, p)
         estagio = classificar(self.faixa, p, np.minimum(self.chance_antes, 1.0), criterio)
         # Quem já inadimpliu não consome mais limite: o cartão está bloqueado.
-        a_consumir = np.where(self.faixa == 2, 0.0, self.consumo * self.livre)
+        a_consumir = np.where(self.faixa == ABSORVENTE, 0.0, self.consumo * self.livre)
         curva = self.curva_da_faixa[:, : max(h.meses_de_exposicao, 12)]
         return provisionar(
             estagio, curva_individual(p, curva), h.lgd, self.saldo + a_consumir, h.juros_ao_ano
