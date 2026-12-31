@@ -1,186 +1,119 @@
-"""Testes do calculo de perda esperada e da classificacao em estagios.
-
-O que estes testes protegem e o que a norma exige e o codigo pode quebrar sem
-dar erro: o estagio errado muda a provisao de 12 meses para vitalicia, e uma
-provisao errada por esse motivo nao aparece em nenhuma metrica de modelo.
-"""
-
-from __future__ import annotations
-
 import numpy as np
 import pytest
 
 from anteparo.dominio.perda_esperada import (
     CriterioDeTransferencia,
     Estagio,
-    classificar_estagio,
-    pd_vitalicia_de_12m,
-    perda_esperada,
-    resumo_por_estagio,
+    classificar,
+    curva_individual,
+    provisionar,
 )
 
+CRITERIO = CriterioDeTransferencia(razao=2, diferenca=0.03)
 
-def test_sem_piora_fica_no_estagio_1():
-    e = classificar_estagio(
-        pd_atual=np.array([0.10]), pd_originacao=np.array([0.09]),
-        dias_de_atraso=np.array([0]),
+
+@pytest.mark.parametrize(
+    ("faixa", "agora", "antes", "esperado"),
+    [
+        (0, 0.05, 0.05, Estagio.UM),
+        (0, 0.10, 0.05, Estagio.DOIS),
+        (0, 0.002, 0.001, Estagio.UM),  # dobrou, mas segue irrelevante
+        (0, 0.36, 0.30, Estagio.UM),  # subiu 6 pontos, mas longe de dobrar
+        (1, 0.05, 0.05, Estagio.DOIS),  # atraso basta
+        (2, 1.00, 0.05, Estagio.TRES),
+        (2, 0.01, 0.01, Estagio.TRES),  # 90 dias prevalece sobre qualquer escore
+    ],
+)
+def test_estagio(faixa, agora, antes, esperado):
+    e = classificar(np.array([faixa]), np.array([agora]), np.array([antes]), CRITERIO)
+    assert e[0] == esperado
+
+
+def test_criterio_mais_frouxo_nunca_tira_do_estagio_2(rng):
+    faixa, agora, antes = np.zeros(500, dtype=int), rng.random(500), rng.random(500) / 3
+    apertado = classificar(faixa, agora, antes, CriterioDeTransferencia(3, 0.03))
+    frouxo = classificar(faixa, agora, antes, CriterioDeTransferencia(1.5, 0.03))
+    assert (frouxo >= apertado).all()
+
+
+@pytest.mark.parametrize("ruim", [{"razao": 0.5}, {"diferenca": -0.1}, {"diferenca": 1}])
+def test_criterio_sem_sentido(ruim):
+    with pytest.raises(ValueError, match="razão começa em 1"):
+        CriterioDeTransferencia(**ruim)
+
+
+def _curva(mensal, meses=24):
+    return (1 - (1 - mensal) ** np.arange(1, meses + 1))[None, :]
+
+
+def test_curva_passa_pela_chance_de_doze_meses():
+    por_mes = curva_individual(np.array([0.3]), _curva(0.01))
+    assert por_mes[0, :12].sum() == pytest.approx(0.3)
+    assert (por_mes >= 0).all() and por_mes.sum() < 1
+
+
+def test_mesma_chance_da_faixa_devolve_a_curva_da_faixa():
+    curva = _curva(0.02)
+    por_mes = curva_individual(curva[:, 11], curva)
+    assert np.cumsum(por_mes, axis=1) == pytest.approx(curva)
+
+
+@pytest.mark.parametrize(
+    ("curva", "erro"),
+    [(_curva(0.01, 11), "12 meses"), (_curva(0.01)[:, ::-1], "não pode diminuir")],
+)
+def test_curva_invalida(curva, erro):
+    with pytest.raises(ValueError, match=erro):
+        curva_individual(np.array([0.1]), curva)
+
+
+def _provisionar(estagio, juros=0.0, lgd=0.5, exposicao=1000.0):
+    por_mes = np.full((1, 24), 0.01)
+    return provisionar(np.array([estagio]), por_mes, lgd, np.array([exposicao]), juros)
+
+
+def test_estagio_1_conta_doze_meses_e_o_2_conta_todos():
+    assert _provisionar(1).valor[0] == pytest.approx(0.12 * 0.5 * 1000)
+    assert _provisionar(2).valor[0] == pytest.approx(0.24 * 0.5 * 1000)
+
+
+def test_estagio_3_perde_tudo_que_nao_recupera():
+    p = _provisionar(3, juros=0.2)
+    assert p.valor[0] == pytest.approx(500)
+    assert p.chance[0] == 1
+
+
+def test_desconto_mes_a_mes_na_mao():
+    p = _provisionar(1, juros=0.12)
+    esperado = sum(0.01 * 1.12 ** (-m / 12) for m in range(1, 13)) * 0.5 * 1000
+    assert p.valor[0] == pytest.approx(esperado)
+
+
+@pytest.mark.parametrize(
+    "ruim", [{"lgd": 1.2}, {"exposicao": -1.0}, {"exposicao": np.nan}, {"juros": -0.1}]
+)
+def test_entrada_impossivel_e_recusada(ruim):
+    with pytest.raises(ValueError):
+        _provisionar(1, **ruim)
+
+
+def test_resumo_fecha_com_os_contratos():
+    n = 6
+    p = provisionar(
+        np.array([1, 1, 1, 2, 2, 3]), np.full((n, 12), 0.01), 0.6, np.arange(1.0, n + 1), 0.1
     )
-    assert e[0] == Estagio.UM
+    linhas = p.resumo()
+    total = linhas.pop()
+    for campo in ("contratos", "exposicao", "provisao"):
+        assert sum(linha[campo] for linha in linhas) == pytest.approx(total[campo])
+    assert total["cobertura"] == pytest.approx(p.valor.sum() / p.exposicao.sum())
 
 
-def test_piora_relativa_e_absoluta_leva_ao_estagio_2():
-    e = classificar_estagio(
-        pd_atual=np.array([0.30]), pd_originacao=np.array([0.10]),
-        dias_de_atraso=np.array([0]),
-    )
-    assert e[0] == Estagio.DOIS
-
-
-def test_piora_relativa_sem_absoluta_nao_transfere():
-    """O piso absoluto existe para carteira de PD baixa.
-
-    Sair de 0,1% para 0,3% e o triplo, mas nao e aumento significativo em
-    termos economicos. Sem o piso, a carteira inteira migraria no primeiro
-    solavanco.
-    """
-    e = classificar_estagio(
-        pd_atual=np.array([0.003]), pd_originacao=np.array([0.001]),
-        dias_de_atraso=np.array([0]),
-    )
-    assert e[0] == Estagio.UM
-
-
-def test_atraso_de_30_dias_transfere_sozinho():
-    """Presuncao refutavel da IFRS 9 5.5.11."""
-    e = classificar_estagio(
-        pd_atual=np.array([0.05]), pd_originacao=np.array([0.05]),
-        dias_de_atraso=np.array([31]),
-    )
-    assert e[0] == Estagio.DOIS
-
-
-def test_atraso_de_90_dias_vai_para_o_estagio_3():
-    e = classificar_estagio(
-        pd_atual=np.array([0.05]), pd_originacao=np.array([0.05]),
-        dias_de_atraso=np.array([95]),
-    )
-    assert e[0] == Estagio.TRES
-
-
-def test_estagio_3_prevalece_sobre_qualquer_regra():
-    """Evidencia de perda manda, mesmo sem piora relativa nenhuma."""
-    e = classificar_estagio(
-        pd_atual=np.array([0.01]), pd_originacao=np.array([0.90]),
-        dias_de_atraso=np.array([120]),
-    )
-    assert e[0] == Estagio.TRES
-
-
-def test_marcacao_externa_de_inadimplencia_e_respeitada():
-    e = classificar_estagio(
-        pd_atual=np.array([0.01]), pd_originacao=np.array([0.01]),
-        dias_de_atraso=np.array([0]), ja_inadimplido=np.array([True]),
-    )
-    assert e[0] == Estagio.TRES
-
-
-def test_criterio_mais_frouxo_transfere_mais():
-    pd_a = np.linspace(0.05, 0.60, 200)
-    pd_o = np.full(200, 0.05)
-    atraso = np.zeros(200)
-    frouxo = classificar_estagio(pd_a, pd_o, atraso, CriterioDeTransferencia(razao_pd=1.5))
-    rigido = classificar_estagio(pd_a, pd_o, atraso, CriterioDeTransferencia(razao_pd=5.0))
-    assert (frouxo == Estagio.DOIS).sum() > (rigido == Estagio.DOIS).sum()
-
-
-# ----------------------------------------------------------- PD vitalicia
-
-
-def test_pd_vitalicia_de_12_meses_e_a_propria_pd():
-    p = np.array([0.05, 0.20, 0.50])
-    v = pd_vitalicia_de_12m(p, np.full(3, 12.0))
-    assert np.allclose(v, p, atol=1e-9)
-
-
-def test_pd_vitalicia_cresce_com_o_prazo():
-    p = np.array([0.10])
-    assert (
-        pd_vitalicia_de_12m(p, np.array([36.0]))[0]
-        > pd_vitalicia_de_12m(p, np.array([24.0]))[0]
-        > pd_vitalicia_de_12m(p, np.array([12.0]))[0]
-    )
-
-
-def test_pd_vitalicia_nunca_passa_de_um():
-    """O erro que a formula de sobrevivencia evita: pd * prazo/12 estoura."""
-    p = np.array([0.40])
-    v = pd_vitalicia_de_12m(p, np.array([120.0]))
-    assert 0.0 < v[0] < 1.0
-    ingenua = pd_vitalicia_de_12m(p, np.array([120.0]), sobrevivencia=False)
-    assert ingenua[0] == pytest.approx(1.0)  # saturou no teto
-
-
-# ------------------------------------------------------------ perda esperada
-
-
-def test_ecl_e_o_produto_dos_tres():
-    r = perda_esperada(
-        pd_12m=np.array([0.10]), pd_vitalicia=np.array([0.30]),
-        lgd=np.array([0.60]), ead=np.array([1000.0]),
-        estagio=np.array([Estagio.UM]),
-    )
-    assert r["ecl"][0] == pytest.approx(0.10 * 0.60 * 1000.0)
-
-
-def test_estagio_2_usa_a_pd_vitalicia():
-    kw = dict(
-        pd_12m=np.array([0.10]), pd_vitalicia=np.array([0.30]),
-        lgd=np.array([0.60]), ead=np.array([1000.0]),
-    )
-    um = perda_esperada(estagio=np.array([Estagio.UM]), **kw)["ecl"][0]
-    dois = perda_esperada(estagio=np.array([Estagio.DOIS]), **kw)["ecl"][0]
-    assert dois > um
-    assert dois == pytest.approx(0.30 * 0.60 * 1000.0)
-
-
-def test_desconto_reduz_a_provisao():
-    kw = dict(
-        pd_12m=np.array([0.10]), pd_vitalicia=np.array([0.30]),
-        lgd=np.array([0.60]), ead=np.array([1000.0]),
-        estagio=np.array([Estagio.DOIS]),
-    )
-    sem = perda_esperada(**kw)["ecl"][0]
-    com = perda_esperada(prazo_meses=np.array([36.0]), taxa_efetiva_anual=0.18, **kw)["ecl"][0]
-    assert com < sem
-
-
-def test_ecl_zero_quando_nao_ha_exposicao():
-    r = perda_esperada(
-        pd_12m=np.array([0.9]), pd_vitalicia=np.array([0.9]),
-        lgd=np.array([0.9]), ead=np.array([0.0]),
-        estagio=np.array([Estagio.TRES]),
-    )
-    assert r["ecl"][0] == 0.0
-
-
-def test_resumo_soma_a_carteira():
-    est = np.array([1, 1, 2, 3])
-    ecl = np.array([10.0, 20.0, 50.0, 100.0])
-    ead = np.array([100.0, 200.0, 300.0, 150.0])
-    r = resumo_por_estagio(est, ecl, ead)
-    assert r["total"]["provisao"] == pytest.approx(180.0)
-    assert r["total"]["exposicao"] == pytest.approx(750.0)
-    assert r["estagio_1"]["contratos"] == 2
-    assert r["estagio_3"]["cobertura"] == pytest.approx(100.0 / 150.0)
-
-
-def test_cobertura_cresce_com_o_estagio_em_carteira_tipica():
-    """Propriedade esperada: estagio pior tem cobertura maior."""
-    rng = np.random.default_rng(0)
-    n = 2000
-    pd12 = rng.beta(2, 20, n)
-    pdv = pd_vitalicia_de_12m(pd12, np.full(n, 24.0))
-    est = classificar_estagio(pdv, pd12, rng.choice([0, 0, 0, 40, 100], n))
-    r = perda_esperada(pd12, pdv, np.full(n, 0.65), np.full(n, 1000.0), est)
-    resumo = resumo_por_estagio(est, r["ecl"], np.full(n, 1000.0))
-    assert resumo["estagio_2"]["cobertura"] > resumo["estagio_1"]["cobertura"]
+def test_estagio_vazio_nao_divide_por_zero():
+    assert _provisionar(1).resumo()[2] == {
+        "estagio": "estágio 3",
+        "contratos": 0,
+        "exposicao": 0.0,
+        "provisao": 0.0,
+        "cobertura": 0.0,
+    }
