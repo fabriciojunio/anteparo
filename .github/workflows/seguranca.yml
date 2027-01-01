@@ -55,6 +55,8 @@ jobs:
           scan-args: |-
             --lockfile=requirements.txt:requisitos/api.txt
             --lockfile=requirements.txt:requisitos/dev.txt
+            --lockfile=requirements.txt:requisitos/lago.txt
+            --lockfile=requirements.txt:requisitos/orquestracao.txt
 
   imagem:
     runs-on: ubuntu-latest
