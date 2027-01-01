@@ -7,6 +7,7 @@ import duckdb
 import pytest
 from fastapi.testclient import TestClient
 
+from anteparo import __version__
 from anteparo.adaptadores import contratos as adaptador
 from anteparo.interface import linha_de_comando as cli
 from anteparo.interface.api import app_do_ambiente
@@ -71,7 +72,7 @@ def test_api_responde_com_o_modelo_treinado(treinado, cliente_bom, monkeypatch):
     monkeypatch.setenv("ANTEPARO_MODELO", str(treinado / "m.json"))
     r = TestClient(app_do_ambiente()).post("/v1/pontuar", json={"clientes": [cliente_bom]})
     assert r.status_code == 200
-    assert r.json()["versao_do_modelo"] == "2.0.0"
+    assert r.json()["versao_do_modelo"] == __version__
 
 
 def test_monitorar_avisa_pelo_codigo_de_saida(treinado, contratos, tmp_path, capsys):

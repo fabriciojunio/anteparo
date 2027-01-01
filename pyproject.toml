@@ -1,6 +1,6 @@
 [project]
 name = "anteparo"
-version = "2.0.0"
+version = "2.1.0"
 description = "Carteira de crédito do Brasil e motor de provisão por perda esperada"
 readme = "README.md"
 license = { file = "LICENSE" }

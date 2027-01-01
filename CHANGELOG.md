@@ -2,6 +2,16 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração segue o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [2.1.0] - 2027-01-01
+
+### Adicionado
+- A transformação também em PySpark com Delta Lake, com contrato de entrada, oito conferências e troca só dos meses revisados.
+- Comparação entre o Spark e o dbt na base inteira: nenhuma diferença em 15.618 linhas.
+- Carga do mês em uma DAG do Airflow, executada no CI com a amostra real.
+
+### Corrigido
+- A carga parava no começo do ano, antes de o Banco Central publicar o arquivo novo. Ano passado que falta continua sendo erro.
+
 ## [2.0.0] - 2026-12-31
 
 ### Adicionado
