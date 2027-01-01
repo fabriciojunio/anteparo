@@ -55,6 +55,10 @@ class CargaRecusada(RuntimeError):
     """O arquivo não pode entrar: veio incompleto, trocado ou com soma diferente."""
 
 
+class AnoNaoPublicado(CargaRecusada):
+    """O Banco Central ainda não tem arquivo desse ano."""
+
+
 @dataclass(frozen=True)
 class Mes:
     nome: str
@@ -155,6 +159,8 @@ class Bronze:
         except urllib.error.HTTPError as exc:
             if exc.code == 304 and anterior:
                 return Recibo(**anterior), False
+            if exc.code == 404:
+                raise AnoNaoPublicado(f"{ano}: o Banco Central não tem arquivo desse ano") from exc
             raise
         self.pasta.mkdir(parents=True, exist_ok=True)
         with resposta, tempfile.TemporaryDirectory(dir=self.pasta) as temporaria:

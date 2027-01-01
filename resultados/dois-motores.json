@@ -1,0 +1,39 @@
+{
+  "execucao": "https://github.com/fabriciojunio/anteparo/actions/runs/53111828019",
+  "maquina": "GitHub Actions, ubuntu-latest",
+  "meses": 172,
+  "linhas": 28337094,
+  "segundos": {
+    "dbt_base_inteira": 24,
+    "spark_base_inteira": 181.6,
+    "spark_um_mes": 56.6
+  },
+  "linhas_de_um_mes": 207962,
+  "megabytes": {
+    "duckdb": 686,
+    "delta": 643
+  },
+  "paridade": [
+    {
+      "mart": "panorama_mes",
+      "linhas": 516,
+      "so_no_spark": 0,
+      "so_no_dbt": 0,
+      "valores_diferentes": 0
+    },
+    {
+      "mart": "produto_mes",
+      "linhas": 5814,
+      "so_no_spark": 0,
+      "so_no_dbt": 0,
+      "valores_diferentes": 0
+    },
+    {
+      "mart": "uf_mes",
+      "linhas": 9288,
+      "so_no_spark": 0,
+      "so_no_dbt": 0,
+      "valores_diferentes": 0
+    }
+  ]
+}

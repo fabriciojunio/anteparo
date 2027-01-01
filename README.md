@@ -22,6 +22,7 @@ O crédito do Brasil, mês a mês desde 2012, e um motor que calcula quanto sepa
 flowchart LR
   A[SCR.data e séries<br>do Banco Central] -->|ETag e SHA-256| B[(bruta)]
   B -->|dbt| C[(prata)] --> D[(ouro<br>modelo estrela)] --> E[(marts)]
+  B -->|Spark| L[(Delta Lake)] -.->|mesmo número| E
   E --> P[Painel]
   F[Contratos da UCI] --> G[Escore em pontos] --> H[Âncora de 12 meses]
   I[Matriz de migração] --> H --> J[Provisão por estágio]
@@ -34,6 +35,8 @@ flowchart LR
 |---|---|---|
 | Carga | 172 meses e 28,3 milhões de linhas, com soma conferida mês a mês | [`anteparo/adaptadores/banco_central.py`](anteparo/adaptadores/banco_central.py) |
 | Transformação | modelo estrela com dbt e DuckDB, e 40 testes de dados | [`transformacao/`](transformacao) |
+| Segundo motor | a mesma transformação em PySpark e Delta Lake, comparada com a do dbt | [`lago/`](lago) |
+| Orquestração | a carga do mês em uma DAG do Airflow, executada inteira no CI | [`orquestracao/`](orquestracao) |
 | Análises em SQL | seis perguntas, com decomposição, padronização e defasagem | [`analises/`](analises) |
 | Risco | escore em pontos, migração, estágios, cenários e perda esperada, em NumPy | [`anteparo/dominio/`](anteparo/dominio) |
 | API | pontos, motivos e provisão por cliente, em contêiner sem privilégio | [`anteparo/interface/api.py`](anteparo/interface/api.py) |
@@ -59,6 +62,18 @@ Para o país, a previsão de seis meses erra 0,33 ponto em média, contra 0,47 d
 
 Limites, erros e uso indicado estão na [ficha do modelo](docs/ficha-do-modelo.md).
 
+## Dois motores, o mesmo número
+
+A transformação existe em dbt com DuckDB e em PySpark com Delta Lake. Na base inteira, os dois chegam aos mesmos valores nas 15.618 linhas que alimentam o painel.
+
+| 28,3 milhões de linhas, na mesma máquina | Tempo |
+|---|---|
+| **dbt com DuckDB** | **24 s** |
+| Spark com Delta, base inteira | 181,6 s |
+| Spark com Delta, só o mês revisado | 56,6 s |
+
+Neste tamanho, o Spark perde, e por isso o DuckDB é o caminho principal. O Spark está pronto para quando a base não couber em uma máquina. A conta completa está na [decisão 8](docs/adr/0008-segundo-motor-em-spark-e-delta.md).
+
 ## Como rodar
 
 Precisa de Python 3.11 ou mais novo e de 2 GB livres.
@@ -73,6 +88,8 @@ anteparo provisionar     # provisão por estágio
 
 Para ver sem baixar nada, use a amostra do repositório: `anteparo transformar --bronze testes/dados/bronze --estados 1`.
 
+O caminho do Spark precisa de Java 17 ou mais novo e de Linux ou macOS para gravar: `pip install --require-hashes -r requisitos/lago.txt`, `python -m lago montar` e `python -m lago conferir`.
+
 O modelo treinado já vem junto. A API sobe com `anteparo servir` ou `docker compose up`:
 
 ```bash
@@ -85,7 +102,8 @@ curl -s localhost:8000/v1/pontuar -H 'content-type: application/json' -d '{"clie
 ## Testes
 
 ```bash
-pytest testes --cov          # 228 testes, 99% de cobertura
+pytest testes --cov          # 232 testes, 99% de cobertura
+pytest testes_lago           # mais 35, do Spark e do Delta (pede Java e Linux)
 (cd painel && node --test)   # gráficos e a conta do escore no navegador
 bash testes/pentest.sh http://127.0.0.1:8000
 ```

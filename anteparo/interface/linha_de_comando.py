@@ -37,7 +37,15 @@ def carregar(args) -> int:
 
     bronze = banco_central.Bronze(args.bronze)
     for ano in args.anos:
-        recibo, baixou = bronze.baixar(ano)
+        try:
+            recibo, baixou = bronze.baixar(ano)
+        except banco_central.AnoNaoPublicado:
+            # A origem publica com uns dois meses de atraso, então em janeiro o ano
+            # corrente ainda não existe lá. Isso não é defeito. Ano passado faltar é.
+            if ano < date.today().year:
+                raise
+            print(f"{ano}: ainda não publicado")
+            continue
         print(f"{ano}: {len(recibo.meses)} meses, {'baixado' if baixou else 'sem mudança'}")
     series.baixar(args.bronze)
     contratos.baixar(args.bronze)
