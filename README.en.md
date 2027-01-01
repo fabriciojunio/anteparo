@@ -22,6 +22,8 @@ Brazil's credit portfolio, month by month since 2012, and an engine that calcula
 |---|---|---|
 | Ingestion | 172 months and 28.3 million rows, with totals checked every month | [`anteparo/adaptadores/banco_central.py`](anteparo/adaptadores/banco_central.py) |
 | Transformation | star schema with dbt and DuckDB, and 40 data tests | [`transformacao/`](transformacao) |
+| Second engine | the same transformation in PySpark and Delta Lake, compared with the dbt one | [`lago/`](lago) |
+| Orchestration | the monthly load as an Airflow DAG, run end to end in CI | [`orquestracao/`](orquestracao) |
 | SQL analysis | six questions, with decomposition, standardisation and lags | [`analises/`](analises) |
 | Risk | points scorecard, roll rates, stages, scenarios and expected loss, in NumPy | [`anteparo/dominio/`](anteparo/dominio) |
 | API | points, reasons and provision per customer, in an unprivileged container | [`anteparo/interface/api.py`](anteparo/interface/api.py) |
@@ -45,6 +47,18 @@ The Central Bank publishes the portfolio in totals, with no individual loans. Th
 
 For the whole country, the six-month forecast is off by 0.33 points on average, against 0.47 for repeating the last value. The interval of the gain runs from zero to 57%, so it may be close to nothing.
 
+## Two engines, the same numbers
+
+The transformation exists in dbt with DuckDB and in PySpark with Delta Lake. On the full dataset, both reach the same values in all 15,618 rows behind the dashboard.
+
+| 28.3 million rows, same machine | Time |
+|---|---|
+| **dbt with DuckDB** | **24 s** |
+| Spark with Delta, full dataset | 181.6 s |
+| Spark with Delta, one revised month | 56.6 s |
+
+At this size Spark loses, so DuckDB is the main path. Spark is there for when the data no longer fits on one machine.
+
 ## Running it
 
 You need Python 3.11 or newer and 2 GB of free disk space.
@@ -65,6 +79,7 @@ The trained model is included. Start the API with `anteparo servir` or `docker c
 
 ```bash
 pytest testes --cov          # unit, integration and end to end
+pytest testes_lago           # Spark and Delta (needs Java and Linux)
 (cd painel && node --test)   # charts and the score calculation in the browser
 bash testes/pentest.sh http://127.0.0.1:8000
 ```

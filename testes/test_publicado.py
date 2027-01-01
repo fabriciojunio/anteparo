@@ -67,3 +67,17 @@ def test_numeros_do_leiame_saem_do_relatorio(relatorio, dados):
         _br(relatorio["projecao"]["erro_do_modelo"], 2),
     ]
     assert [e for e in esperados if e not in texto] == []
+
+
+def test_comparacao_dos_motores_e_a_que_foi_medida():
+    medido = json.loads((RAIZ / "resultados" / "dois-motores.json").read_text("utf-8"))
+    linhas = sum(m["linhas"] for m in medido["paridade"])
+    diferencas = [
+        m[c] for m in medido["paridade"] for c in ("so_no_spark", "so_no_dbt", "valores_diferentes")
+    ]
+    assert set(diferencas) == {0}
+    esperados = [f"{linhas:,}".replace(",", ".")]
+    esperados += [f"{s:g} s".replace(".", ",") for s in medido["segundos"].values()]
+    for arquivo in ("README.md", "docs/adr/0008-segundo-motor-em-spark-e-delta.md"):
+        texto = (RAIZ / arquivo).read_text("utf-8")
+        assert [e for e in esperados if e not in texto] == [], arquivo
