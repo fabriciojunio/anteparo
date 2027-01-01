@@ -68,9 +68,9 @@ jobs:
           pip install --no-deps -e .
       - name: dbt com DuckDB
         run: |
-          inicio=$(date +%s.%N)
+          inicio=$SECONDS
           anteparo transformar
-          echo "{\"motor\": \"dbt\", \"segundos\": $(echo "$(date +%s.%N) - $inicio" | bc | xargs printf '%.1f')}" > dbt.json
+          echo "{\"motor\": \"dbt\", \"segundos\": $((SECONDS - inicio))}" > dbt.json
       - name: Spark, a base inteira
         run: python -m lago montar --memoria 10g | tee spark.json
       - name: Spark, só o mês que mudou
