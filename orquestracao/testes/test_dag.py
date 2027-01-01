@@ -13,7 +13,7 @@ PASTA = Path(__file__).parents[1] / "dags"
 
 @pytest.fixture(scope="module")
 def dag():
-    bolsa = DagBag(dag_folder=str(PASTA), include_examples=False)
+    bolsa = DagBag(dag_folder=str(PASTA))
     assert bolsa.import_errors == {}
     return bolsa.dags["anteparo_mensal"]
 
