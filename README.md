@@ -1,202 +1,114 @@
 # Anteparo
 
-Calcula a provisão para perda esperada de crédito do jeito que a norma manda:
-PD, LGD e EAD, com classificação em estágios, sobreposição prospectiva e
-monitoramento. A conta é `ECL = PD × LGD × EAD`; o trabalho está em decidir
-**qual PD** entra nela.
+*[Read this in English](README.en.md)*
 
-**Os números no ar:** [https://fabriciojunio.vercel.app/resultados/anteparo](https://fabriciojunio.vercel.app/resultados/anteparo) · quanto a hipótese de LGD move a provisão, sem precisar rodar nada.
+O crédito do Brasil, mês a mês desde 2012, e um motor que calcula quanto separar para o que não vai ser pago.
 
-```
-python experimentos/01_pipeline_completo.py           # do dado bruto à provisão
-python experimentos/02_dimensionalidade_e_justica.py  # dimensão, redução e equidade
-python -m pytest testes/ -q                           # 44 testes
-```
+**[Abrir o painel](https://fabriciojunio.github.io/anteparo/)** · carteira do Banco Central até outubro de 2026
 
-## O que o sistema responde
+![Painel do Anteparo](docs/imagens/painel.png)
 
-| Pergunta | Onde |
-|---|---|
-| Qual a chance de este contrato não ser pago? | modelo de PD, com três candidatos comparados |
-| O risco aumentou desde a originação? | classificação em estágios 1, 2 e 3 |
-| Quanto provisionar? | ECL com desconto a valor presente |
-| O modelo ainda vale? | KS, Gini, calibração e PSI |
-| O modelo é justo? | três medidas de equidade, com a escolhida declarada |
-| De quanto a resposta depende das minhas hipóteses? | tabela de sensibilidade |
+## O que os dados mostram
 
-## A decisão que organiza tudo: o estágio
+- **De cada R$ 100 emprestados às famílias, R$ 6,34 estão em atraso acima de 90 dias.** Os 6,34% são o ponto mais alto desde o começo da série, em julho de 2012.
+- **O crédito rural explica 36% da alta em dois anos,** com só 14% da carteira das famílias.
+- **Quem ganha mais de 20 salários deixou de ser exceção:** de 2,0% para 6,2%. Sem o crédito rural, a alta seria até 4,6%.
+- **Comparar estados pela taxa bruta engana.** Com a mesma mistura de produtos para todos, o Amapá sai do 14º para o 1º lugar, e Rondônia vai do 9º para o 21º.
+- **A alta acompanha os juros, não o desemprego.** A mudança da Selic andou uns seis meses à frente da mudança do atraso. É associação, não prova de causa.
 
-A IFRS 9 e a Resolução CMN 4.966 não pedem um número de risco. Pedem que a
-provisão dependa de o risco ter **aumentado significativamente desde a
-originação**, não do nível absoluto. Um contrato que nasceu ruim e continua
-igualmente ruim fica no estágio 1; um que nasceu bom e piorou vai para o 2, e a
-provisão salta de 12 meses para a vida inteira.
+## Como funciona
 
-```
-estágio 1   risco não aumentou de forma significativa      ECL de 12 meses
-estágio 2   aumento significativo, sem evidência de perda   ECL vitalícia
-estágio 3   há evidência objetiva de perda                  ECL vitalícia
+```mermaid
+flowchart LR
+  A[SCR.data e séries<br>do Banco Central] -->|ETag e SHA-256| B[(bruta)]
+  B -->|dbt| C[(prata)] --> D[(ouro<br>modelo estrela)] --> E[(marts)]
+  E --> P[Painel]
+  F[Contratos da UCI] --> G[Escore em pontos] --> H[Âncora de 12 meses]
+  I[Matriz de migração] --> H --> J[Provisão por estágio]
+  E -->|cenários| J
+  J --> P
+  G --> K[API]
 ```
 
-O critério de transferência fica explícito e testado em
-`credito/dominio/perda_esperada.py`, e não escondido numa consulta SQL. Ele
-exige **duas condições ao mesmo tempo**: aumento relativo da PD (razão de 2x) e
-aumento absoluto (5 pontos). Só a razão dispararia a carteira inteira quando a
-PD é baixa, porque sair de 0,1% para 0,3% é o triplo e não é aumento
-significativo em termos econômicos.
-
-## Resultados medidos
-
-Base: 30.000 clientes de cartão de crédito, Yeh e Lien (2009), UCI. Divisão por
-cliente em 60/20/20, com o teste tocado uma única vez.
-
-### O modelo ganha de quanto não ter modelo
-
-| modelo | tipo | KS | Gini | ECE | esperado/observado |
-|---|---|---|---|---|---|
-| regra de atraso | sem aprendizado de máquina | 0,394 | 0,420 | 0,006 | 1,005 |
-| logística com WOE | linear e explicável | 0,435 | 0,562 | 0,010 | 1,014 |
-| gradiente impulsionado | caixa-preta | 0,453 | 0,579 | 0,010 | 1,014 |
-
-No teste, o escolhido faz **Gini de 0,542 e KS de 0,401**, com
-esperado/observado de **0,991**. O ganho sobre a regra sem modelo é de
-**1,51x em Gini**.
-
-A regra sem modelo entra porque é o que uma área de crédito montaria numa
-planilha, e porque o Relatório de Economia Bancária do Banco Central mostra que
-menos da metade das instituições compara o modelo com uma alternativa simples.
-Sem esse número, não dá para dizer que a complexidade se paga.
-
-**O critério de escolha não é o maior Gini.** É o maior Gini **entre os
-candidatos com erro de calibração dentro do dobro do melhor**. Discriminação
-responde se o modelo ordena; a provisão usa a probabilidade como número, não
-como ordem.
-
-### A hipótese pesa mais que o modelo
-
-| hipótese de LGD | provisão total |
-|---|---|
-| 0,45 | 41.662.789 |
-| 0,55 | 48.339.933 |
-| 0,65 (base) | 54.755.708 |
-| 0,75 | 58.744.606 |
-| 0,85 | 60.575.482 |
-
-A provisão varia **1,45x** só mudando a LGD dentro da faixa declarada. A
-diferença entre o melhor e o pior modelo de PD não chega perto disso. É o
-resultado mais importante do projeto: **discutir qual algoritmo usar enquanto a
-LGD é um chute é discutir a parte errada do problema.**
-
-### As variáveis sensíveis saem, e a decisão é medida
-
-| | Gini | AUC |
+| Parte | O que tem | Onde |
 |---|---|---|
-| com sexo, escolaridade e estado civil | 0,5187 | 0,7593 |
-| sem elas | 0,5211 | 0,7605 |
+| Carga | 172 meses e 28,3 milhões de linhas, com soma conferida mês a mês | [`anteparo/adaptadores/banco_central.py`](anteparo/adaptadores/banco_central.py) |
+| Transformação | modelo estrela com dbt e DuckDB, e 40 testes de dados | [`transformacao/`](transformacao) |
+| Análises em SQL | seis perguntas, com decomposição, padronização e defasagem | [`analises/`](analises) |
+| Risco | escore em pontos, migração, estágios, cenários e perda esperada, em NumPy | [`anteparo/dominio/`](anteparo/dominio) |
+| API | pontos, motivos e provisão por cliente, em contêiner sem privilégio | [`anteparo/interface/api.py`](anteparo/interface/api.py) |
+| Painel | 13 gráficos com tabela, teclado, celular e tema escuro | [`painel/`](painel) |
 
-Remover custa **−0,0024 de Gini**: o modelo fica marginalmente **melhor** sem
-elas. Com custo zero, não existe argumento técnico para manter. Idade fica, por
-ter relação econômica direta com renda e ciclo de vida.
+## O escore e a provisão
 
-E o teste que importa: o escore do modelo **sem** sexo ainda separa sexo com
-AUC de 0,485, contra 0,5 que seria independência. Ou seja, nesta base a
-informação não volta por procuração. Isso precisava ser medido, não suposto:
-remover a variável em geral **não** remove o viés, só o torna mais difícil de
-detectar.
+O Banco Central publica a carteira somada, sem contrato. O escore usa então uma base pública com o desfecho de cada cliente: 29.965 cartões de Taiwan, de 2005. Ela prova o método. O nível de risco dela não vale para o Brasil.
 
-### O achado de equidade
-
-| grupo de escolaridade | n | taxa de evento | calibração | AUC |
-|---|---|---|---|---|
-| 1 | 2.120 | 0,186 | 1,042 | 0,758 |
-| 2 | 2.837 | 0,244 | 0,937 | 0,759 |
-| 3 | 952 | 0,232 | 0,978 | 0,754 |
-| **4** | **91** | **0,033** | **4,596** | **0,417** |
-
-O grupo 4 tem 91 casos e o modelo **superestima o risco dele por um fator de
-quase cinco**, com AUC pior que o acaso. Grupo pequeno com calibração ruim é o
-tipo de problema que a métrica agregada nunca mostra, e é o achado de equidade
-mais importante do modelo.
-
-As três medidas de equidade são incompatíveis entre si **por teorema**, não por
-implementação (Kleinberg, Mullainathan e Raghavan, 2016; Chouldechova, 2017).
-Por isso o relatório mostra as três e declara qual foi escolhida como critério:
-**calibração por grupo**, porque o modelo serve para provisão e não para
-concessão, e numa decisão de provisão o que importa é a probabilidade
-significar a mesma coisa em todos os grupos.
-
-## Dimensão e perda na redução
-
-**Quantas variáveis cabem.** Com 4.400 inadimplentes no treino e a regra de dez
-eventos por variável (Peduzzi et al., 1996), cabem cerca de 440 variáveis. Com
-14, há folga. O problema aparece quando entra categoria de alta cardinalidade:
-
-| categorias | colunas com indicadoras | colunas com WOE |
+| Modelo | Gini em 7.492 clientes nunca vistos | KS |
 |---|---|---|
-| 27 (unidades da federação) | 26 | 1 |
-| 5.570 (municípios) | 5.569 | 1 |
+| Regra: só o atraso de hoje | 0,413 | 0,386 |
+| **Escore em pontos** | **0,553** | **0,422** |
+| Árvores de decisão | 0,586 | 0,447 |
 
-Com indicadoras, a maioria dos municípios fica com menos de 30 casos e cada um
-vira um parâmetro ajustado a ruído. O WOE agrupa por comportamento em vez de
-criar uma coluna por categoria, e é por isso que ele é o padrão da área.
+- **As árvores ganham por 0,033** (intervalo de 0,021 a 0,045). O escore fica porque a tabela inteira cabe em uma página e a explicação é a própria soma.
+- **Sexo, idade, escolaridade e estado civil ficam fora.** Somados às árvores, dariam 0,001 de Gini, com intervalo que inclui zero.
+- **A chance do escore não entra na provisão.** Ela responde pelo mês seguinte, e a norma pede 12 meses. A chance em um ano sai da migração entre faixas de atraso: 6,9% para quem está em dia e 21,0% para quem já atrasa. Trocar uma pela outra multiplica a provisão por 1,9.
+- **Provisão de 6,1% do que está emprestado:** 3,4% no estágio 1, 15,3% no estágio 2 e 65% no estágio 3, no formato da IFRS 9 e da Resolução CMN 4.966.
+- **O que mais pesa não está na base.** Mudar a perda depois da cobrança de 65% para 85% aumenta a provisão em 31%.
 
-**Quanto se perde ao cortar.** A curva de Gini por número de variáveis está em
-`resultados/tabelas/curva_de_reducao.csv`, com o cotovelo a 95% do Gini
-completo **declarado antes** de olhar a curva. A tabela de redundância mostra os
-pares de variáveis com WOE correlacionado acima de 0,70: valor de informação
-**não soma** entre variáveis correlacionadas, e selecionar por IV sem olhar
-isso escolhe cinco cópias da mesma informação.
+Para o país, a previsão de seis meses erra 0,33 ponto em média, contra 0,47 de repetir o último valor. O intervalo do ganho vai de zero a 57%, então ele pode ser quase nulo.
 
-## Vazamento: a conferência é pela origem, não pelo IV
+Limites, erros e uso indicado estão na [ficha do modelo](docs/ficha-do-modelo.md).
 
-Um IV alto não é sinal de vazamento. Em crédito comportamental, histórico de
-atraso tem IV alto por um motivo legítimo: quem atrasou tende a atrasar.
-Vazamento é outra coisa, e só se detecta olhando **de onde a variável vem**. Por
-isso cada variável tem a origem declarada em
-`experimentos/02_dimensionalidade_e_justica.py`, e a conferência é sobre a
-janela temporal de cada uma.
+## Como rodar
 
-## O que este projeto não é
+Precisa de Python 3.11 ou mais novo e de 2 GB livres.
 
-- **não é modelo de concessão nem de precificação.** É de provisão;
-- **não permite conclusão sobre carteira brasileira.** A base é de Taiwan, de
-  2005. Não existe base pública brasileira de contrato a contrato com
-  inadimplência rotulada: o Banco Central publica agregado, e o SCR não é
-  aberto. Usar uma base real estrangeira é melhor do que inventar uma
-  brasileira, porque dado sintético de crédito tende a ser separável demais e
-  faz qualquer modelo parecer bom;
-- **o fator prospectivo é declarado, não estimado.** A mecânica de cenários
-  está correta e a sensibilidade está medida, mas os multiplicadores não vêm de
-  um modelo macro;
-- **a LGD é hipótese, não estimativa.** A base não tem recuperação.
-
-Tudo isso está no cartão do modelo, em `resultados/cartao_do_modelo.json`, no
-formato de inventário que um banco grande pede, com a seção de revisão
-independente marcada como pendente.
-
-## Estrutura
-
-```
-credito/dominio/        perda_esperada, discriminacao, justica
-credito/aplicacao/      modelo_pd (WOE, baseline, cenarios), dimensionalidade
-credito/adaptadores/    uci_credito
-experimentos/           01 pipeline, 02 dimensao e justica
-testes/                 44 testes
+```bash
+pip install --require-hashes -r requisitos/dev.txt && pip install --no-deps -e .
+anteparo carregar        # baixa a carteira, as séries e os contratos
+anteparo transformar     # monta a base e roda os testes de dados
+anteparo treinar         # compara os modelos e guarda o escolhido
+anteparo provisionar     # provisão por estágio
 ```
 
-O domínio não conhece arquivo, rede nem biblioteca de modelo: ele opera sobre
-`numpy` e tipos próprios. Trocar a fonte de dados é escrever outro adaptador.
+Para ver sem baixar nada, use a amostra do repositório: `anteparo transformar --bronze testes/dados/bronze --estados 1`.
 
-## Referências conferidas
+O modelo treinado já vem junto. A API sobe com `anteparo servir` ou `docker compose up`:
 
-- IFRS 9, parágrafos 5.5.11 (presunção de 30 dias) e B5.5.17 (informação
-  razoável e sustentável sobre o futuro)
-- Resolução CMN 4.966/2021
-- Yeh, I. C.; Lien, C. H. (2009). *The comparisons of data mining techniques
-  for the predictive accuracy of probability of default of credit card
-  clients*. Expert Systems with Applications
-- Peduzzi, P. et al. (1996). *A simulation study of the number of events per
-  variable in logistic regression analysis*. Journal of Clinical Epidemiology
-- Kleinberg, J.; Mullainathan, S.; Raghavan, M. (2016). *Inherent trade-offs in
-  the fair determination of risk scores*
-- Chouldechova, A. (2017). *Fair prediction with disparate impact*
+```bash
+curl -s localhost:8000/v1/pontuar -H 'content-type: application/json' -d '{"clientes": [{
+  "limite": 200000, "atrasos": [0, 0, 0, 0, 2, 2],
+  "faturas": [90000, 95000, 99000, 120000, 130000, 140000],
+  "pagamentos": [5000, 5000, 5000, 5000, 0, 0]}]}'
+```
+
+## Testes
+
+```bash
+pytest testes --cov          # 228 testes, 99% de cobertura
+(cd painel && node --test)   # gráficos e a conta do escore no navegador
+bash testes/pentest.sh http://127.0.0.1:8000
+```
+
+Um dos testes monta a base com uma amostra real e segue até a resposta da API. Outro confere se os números deste arquivo são os do relatório gerado.
+
+## Documentação
+
+- [Dicionário de dados](docs/dicionario-de-dados.md), com os campos que costumam ser lidos errado
+- [Decisões](docs/adr), com o custo de cada uma
+- [Ficha do modelo](docs/ficha-do-modelo.md) e [relatório de segurança](docs/seguranca.md)
+- [Design do painel](DESIGN.md) e [histórico de versões](CHANGELOG.md)
+
+## Limitações
+
+- Os contratos são de outro país e de 2005. Nenhum número do escore ou da provisão descreve o Brasil.
+- A base não diz quanto se recupera na cobrança. A perda de 65% é uma suposição, e por isso a sensibilidade é publicada.
+- A carteira só conta quem deve mais de R$ 200 a uma instituição, e a regra mudou em 2016.
+- O painel é atualizado à mão. A carga mensal só confere se a origem mudou.
+- É projeto de estudo e não serve para decidir crédito de ninguém.
+
+## Autor
+
+Fabrício Júnio · [GitHub](https://github.com/fabriciojunio) · [LinkedIn](https://www.linkedin.com/in/fabricio-junio-dias)
+
+Código sob licença [MIT](LICENSE). Os dados têm licença própria: veja [DADOS.md](DADOS.md).

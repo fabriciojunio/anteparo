@@ -1,7 +1,0 @@
-variavel_a,variavel_b,correlacao_absoluta,iv_a,iv_b,sugestao
-meses_com_atraso_6m,atraso_medio_6m,0.9823946938366843,0.823733674982658,0.8487369019028901,atraso_medio_6m
-atraso_maximo_6m,atraso_medio_6m,0.9504350738828614,0.7474488180841454,0.8487369019028901,atraso_medio_6m
-atraso_maximo_6m,meses_com_atraso_6m,0.9314303547422821,0.7474488180841454,0.823733674982658,meses_com_atraso_6m
-atraso_atual,meses_com_atraso_6m,0.7491292413164043,0.8726901433733871,0.823733674982658,atraso_atual
-utilizacao,utilizacao_media_6m,0.7460654755166041,0.09101708494893328,0.14814770186043105,utilizacao_media_6m
-atraso_atual,atraso_medio_6m,0.7386115134828372,0.8726901433733871,0.8487369019028901,atraso_atual

@@ -1,0 +1,15 @@
+porte,cliente,ordem,porte_curto
+Sem rendimento,PF,0,Sem renda
+Até 1 salário mínimo,PF,1,Até 1 salário
+Mais de 1 a 2 salários mínimos,PF,2,1 a 2
+Mais de 2 a 3 salários mínimos,PF,3,2 a 3
+Mais de 3 a 5 salários mínimos,PF,4,3 a 5
+Mais de 5 a 10 salários mínimos,PF,5,5 a 10
+Mais de 10 a 20 salários mínimos,PF,6,10 a 20
+Acima de 20 salários mínimos,PF,7,Mais de 20
+Indisponível,PF,9,Não informado
+Micro,PJ,1,Micro
+Pequeno,PJ,2,Pequena
+Médio,PJ,3,Média
+Grande,PJ,4,Grande
+Indisponível,PJ,9,Não informado

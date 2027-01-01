@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Anteparo: a inadimplência do Brasil e quanto guardar para ela</title>
+  <meta name="description" content="Painel com a carteira de crédito do Brasil, de 2012 a 2026, e um motor de provisão por perda esperada com escore em pontos.">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="painel.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="margem">
+    <div class="largura margem-dentro">
+      <div class="margem-texto">
+        <p class="marca">Anteparo</p>
+        <h1 id="destaque">Carregando…</h1>
+        <p class="margem-nota" id="destaque-nota"></p>
+        <dl class="totais" id="totais"></dl>
+        <nav class="secoes" aria-label="Seções">
+          <a href="#carteira">Carteira</a>
+          <a href="#quem">Quem atrasa</a>
+          <a href="#economia">Economia</a>
+          <a href="#provisao">Quanto guardar</a>
+          <a href="#escore">Escore</a>
+          <a href="#metodo">Método</a>
+        </nav>
+      </div>
+      <figure class="regua" id="regua"></figure>
+    </div>
+  </header>
+
+  <main id="conteudo" class="largura">
+    <p class="aviso" id="aviso" role="status">Carregando os dados…</p>
+
+    <section id="carteira" hidden>
+      <div class="lado">
+        <h2>O que subiu</h2>
+        <p>Inadimplência é a parte da carteira com atraso acima de 90 dias, na regra do Banco Central.</p>
+      </div>
+      <div class="graficos">
+        <figure class="grafico" id="g-panorama"></figure>
+        <figure class="grafico" id="g-causas"></figure>
+        <div class="filtros">
+          <label for="produto">Produto</label>
+          <select id="produto"></select>
+        </div>
+        <figure class="grafico" id="g-produto"></figure>
+      </div>
+    </section>
+
+    <section id="quem" hidden>
+      <div class="lado">
+        <h2>Quem atrasa</h2>
+        <p>Só crédito para famílias. Cada ano é o mês de outubro, para comparar época igual.</p>
+      </div>
+      <div class="graficos">
+        <div class="filtros">
+          <label for="ano">Comparar 2026 com</label>
+          <select id="ano"></select>
+          <label for="rural">Crédito rural</label>
+          <select id="rural"><option value="inadimplencia">incluído</option><option value="sem_rural">fora da conta</option></select>
+        </div>
+        <figure class="grafico" id="g-renda"></figure>
+        <figure class="grafico" id="g-estados"></figure>
+      </div>
+    </section>
+
+    <section id="economia" hidden>
+      <div class="lado">
+        <h2>O que anda junto</h2>
+        <p>Aqui entra só o crédito com juros livres para famílias, que é o que os bancos decidem sozinhos.</p>
+      </div>
+      <div class="graficos">
+        <figure class="grafico" id="g-economia"></figure>
+        <figure class="grafico" id="g-projecao"></figure>
+      </div>
+    </section>
+
+    <section id="provisao" hidden>
+      <div class="lado">
+        <h2>Quanto guardar</h2>
+        <p>Provisão é o dinheiro que a instituição separa para a perda que ainda vai aparecer. Aqui ela é calculada em uma carteira pública de 29.965 cartões de Taiwan, com valores em dólar taiwanês.</p>
+      </div>
+      <div class="graficos">
+        <div class="dupla">
+          <figure class="grafico" id="g-estagios"></figure>
+          <figure class="grafico" id="g-cenarios"></figure>
+        </div>
+        <figure class="grafico" id="g-sensibilidade"></figure>
+      </div>
+    </section>
+
+    <section id="escore" hidden>
+      <div class="lado">
+        <h2>O escore em pontos</h2>
+        <p>Cada resposta vale uma quantidade de pontos. A soma é o escore, e a tabela inteira cabe em uma página.</p>
+      </div>
+      <div class="graficos">
+        <form class="grafico ficha" id="ficha">
+          <h3>Monte um cliente</h3>
+          <p class="sub">Os campos seguem os cortes do modelo. Valores em dólar taiwanês.</p>
+          <div class="campos" id="campos"></div>
+          <output class="resultado" id="resultado"></output>
+        </form>
+        <div class="dupla">
+          <figure class="grafico" id="g-comparacao"></figure>
+          <figure class="grafico" id="g-calibracao"></figure>
+        </div>
+        <figure class="grafico" id="g-grupos"></figure>
+      </div>
+    </section>
+
+    <section id="metodo" hidden>
+      <div class="lado"><h2>Como foi feito</h2></div>
+      <div class="texto">
+        <ul>
+          <li>A carteira vem do <a href="https://dadosabertos.bcb.gov.br/dataset/scr_data">SCR.data do Banco Central</a>, dado agregado e público. Juros, desemprego e dívida das famílias vêm das séries do mesmo banco.</li>
+          <li>O SCR.data não traz pessoa nem empresa. Por isso o escore usa outra base pública, a de <a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients">cartões de Taiwan, de 2005, da UCI</a>.</li>
+          <li>A chance do modelo é a de atrasar no mês seguinte. A de chegar a 90 dias em um ano sai da matriz de migração entre faixas de atraso. Usar a primeira no lugar da segunda quase dobra a provisão.</li>
+          <li>Essa matriz errou para baixo quando foi conferida com o mês seguinte. O erro está na <a href="https://github.com/fabriciojunio/anteparo/blob/produ%C3%A7%C3%A3o/docs/ficha-do-modelo.md">ficha do modelo</a>.</li>
+          <li>Sexo, idade, escolaridade e estado civil ficam fora do escore. Servem só para conferir se ele trata os grupos de forma parecida.</li>
+        </ul>
+        <p>Projeto de estudo. Não serve para decidir crédito de ninguém. <a href="https://github.com/fabriciojunio/anteparo">Código, testes e modelo no GitHub</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="largura rodape">Fabrício Júnio. Dados do Banco Central do Brasil até <span id="base-de"></span>, licença ODbL, e da UCI, licença CC BY 4.0.</footer>
+  <div id="dica" class="dica" role="status" hidden></div>
+  <script type="module" src="painel.js"></script>
+</body>
+</html>
