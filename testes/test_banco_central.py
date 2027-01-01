@@ -6,7 +6,14 @@ import zipfile
 import duckdb
 import pytest
 
-from anteparo.adaptadores.banco_central import CHAVES, VALORES, Bronze, CargaRecusada, compactar
+from anteparo.adaptadores.banco_central import (
+    CHAVES,
+    VALORES,
+    AnoNaoPublicado,
+    Bronze,
+    CargaRecusada,
+    compactar,
+)
 
 CABECALHO = ";".join([*CHAVES, "origem", "indexador", "numero_de_operacoes", *VALORES])
 
@@ -120,6 +127,14 @@ def test_ano_fora_do_periodo_e_erro_do_servidor(tmp_path):
         b.baixar(1999)
     with pytest.raises(urllib.error.HTTPError):
         b.baixar(2026)
+
+
+def test_ano_que_a_origem_ainda_nao_tem(tmp_path):
+    def nao_existe(pedido, _):
+        raise urllib.error.HTTPError(pedido.full_url, 404, "", {}, None)
+
+    with pytest.raises(AnoNaoPublicado, match="2027"):
+        Bronze(tmp_path, nao_existe).baixar(2027)
 
 
 def test_limite_do_zip(tmp_path, monkeypatch):

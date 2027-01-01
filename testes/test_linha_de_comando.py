@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from anteparo.adaptadores import banco_central, contratos, series
@@ -28,6 +30,31 @@ def test_carregar_passa_por_cada_ano(tmp_path, monkeypatch, capsys):
     assert cli.main(["carregar", "--bronze", str(tmp_path), "--anos", "2025-2026"]) == 0
     assert vistos == [2025, 2026]
     assert "2026: 0 meses, sem mudança" in capsys.readouterr().out
+
+
+def test_em_janeiro_o_ano_corrente_ainda_nao_existe(tmp_path, monkeypatch, capsys):
+    este = date.today().year
+
+    def baixar(self, ano):
+        if ano == este:
+            raise banco_central.AnoNaoPublicado(f"{ano}")
+        return banco_central.Recibo(ano, "", 0, "", "", "", "", []), True
+
+    monkeypatch.setattr(banco_central.Bronze, "baixar", baixar)
+    monkeypatch.setattr(series, "baixar", lambda _: {})
+    monkeypatch.setattr(contratos, "baixar", lambda _: None)
+    argumentos = ["carregar", "--bronze", str(tmp_path), "--anos", f"{este - 1}-{este}"]
+    assert cli.main(argumentos) == 0
+    assert f"{este}: ainda não publicado" in capsys.readouterr().out
+
+
+def test_ano_passado_faltando_e_erro(tmp_path, monkeypatch, capsys):
+    def baixar(self, ano):
+        raise banco_central.AnoNaoPublicado(f"{ano}: sem arquivo")
+
+    monkeypatch.setattr(banco_central.Bronze, "baixar", baixar)
+    assert cli.main(["carregar", "--bronze", str(tmp_path), "--anos", "2020"]) != 0
+    assert "2020: sem arquivo" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
