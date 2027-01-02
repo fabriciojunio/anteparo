@@ -80,6 +80,38 @@ def calibracao(y: np.ndarray, p: np.ndarray, faixas: int = 10) -> Calibracao:
     return Calibracao(float(((p - y) ** 2).mean()), erro, float(p.mean()), float(y.mean()), linhas)
 
 
+@dataclass(frozen=True)
+class Corte:
+    """O que acontece quando se recusa a parte mais arriscada da fila."""
+
+    recusados: float
+    maus_evitados: float
+    bons_recusados: float
+    inadimplencia_dos_aceitos: float
+
+
+def cortar_a_fila(y: np.ndarray, p: np.ndarray, parte: float) -> Corte:
+    """Recusa a `parte` com maior chance de não pagar e mede os dois lados.
+
+    Cliente empatado no limite é recusado junto: separar iguais seria sorteio.
+    Por isso a parte recusada de verdade pode passar um pouco da pedida.
+    """
+    y, p = _preparar(y, p)
+    if not 0 < parte < 1:
+        raise ValueError("a parte recusada fica entre 0 e 1")
+    if y.all() or not y.any():
+        raise ValueError("o corte só se mede com os dois desfechos")
+    recusado = p >= np.quantile(p, 1 - parte)
+    if recusado.all():
+        raise ValueError("o corte recusa todo mundo: o escore não separa estes clientes")
+    return Corte(
+        recusados=float(recusado.mean()),
+        maus_evitados=float(recusado[y].mean()),
+        bons_recusados=float(recusado[~y].mean()),
+        inadimplencia_dos_aceitos=float(y[~recusado].mean()),
+    )
+
+
 def distribuicao(valores: np.ndarray, cortes: np.ndarray) -> np.ndarray:
     """Parte da população em cada faixa. Os cortes vêm sempre do treino."""
     v = np.asarray(valores, dtype=float)
