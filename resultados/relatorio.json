@@ -111,6 +111,36 @@
    "observado": 0.7092105263157895
   }
  ],
+ "corte": [
+  {
+   "parte": 0.0,
+   "recusados": 0.0,
+   "maus_evitados": 0.0,
+   "bons_recusados": 0.0,
+   "inadimplencia_dos_aceitos": 0.2213027229044314
+  },
+  {
+   "parte": 0.1,
+   "recusados": 0.10144153764014949,
+   "maus_evitados": 0.3250904704463209,
+   "bons_recusados": 0.03788138498457319,
+   "inadimplencia_dos_aceitos": 0.1662210338680927
+  },
+  {
+   "parte": 0.2,
+   "recusados": 0.20061398825413776,
+   "maus_evitados": 0.5132689987937273,
+   "bons_recusados": 0.11175865615358245,
+   "inadimplencia_dos_aceitos": 0.134747036233094
+  },
+  {
+   "parte": 0.3,
+   "recusados": 0.30045381740523225,
+   "maus_evitados": 0.6284680337756333,
+   "bons_recusados": 0.20723345903325335,
+   "inadimplencia_dos_aceitos": 0.1175348215989315
+  }
+ ],
  "tabela_de_pontos": [
   {
    "variavel": "limite",

@@ -52,7 +52,7 @@ def test_base_guarda_cada_real_da_amostra(pasta):
 
 def test_relatorio_tem_tudo_que_a_pagina_mostra(treinado):
     r = json.loads((treinado / "r.json").read_text("utf-8"))
-    assert {"comparacao", "justica", "migracao", "provisao", "projecao"} <= set(r)
+    assert {"comparacao", "corte", "justica", "migracao", "provisao", "projecao"} <= set(r)
     assert r["provisao"]["erro_se_usar_um_mes"] > 1
     assert r["projecao"]["meses_testados"] > 60
 

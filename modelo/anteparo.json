@@ -644,13 +644,13 @@
   }
  },
  "ficha": {
-  "versao": "2.0.0",
-  "treinado_em": "2026-12-31",
+  "versao": "2.2.0",
+  "treinado_em": "2027-01-01",
   "clientes_no_treino": 22473,
   "gini": 0.5533380710307241,
   "ks": 0.4223711672310688,
   "brier": 0.1348985376951212,
   "uso": "estudo de método; não decide crédito de ninguém"
  },
- "sha256": "4ba83f39938dfc910cd93ddb31431949103cc700d88dd0b75d2b2d901a6447d7"
+ "sha256": "6cd5726c518ee71e523e2b8fa37832ed853cdc4a962fd04754268528ecebd13d"
 }

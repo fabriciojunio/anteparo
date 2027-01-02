@@ -53,6 +53,7 @@ O Banco Central publica a carteira somada, sem contrato. O escore usa então uma
 | Árvores de decisão | 0,586 | 0,447 |
 
 - **As árvores ganham por 0,033** (intervalo de 0,021 a 0,045). O escore fica porque a tabela inteira cabe em uma página e a explicação é a própria soma.
+- **Recusar os 20% piores evita 51,3% dos maus pagadores e custa 11,2% dos bons.** A inadimplência de quem entra cai de 22,1% para 13,5%.
 - **Sexo, idade, escolaridade e estado civil ficam fora.** Somados às árvores, dariam 0,001 de Gini, com intervalo que inclui zero.
 - **A chance do escore não entra na provisão.** Ela responde pelo mês seguinte, e a norma pede 12 meses. A chance em um ano sai da migração entre faixas de atraso: 6,9% para quem está em dia e 21,0% para quem já atrasa. Trocar uma pela outra multiplica a provisão por 1,9.
 - **Provisão de 6,1% do que está emprestado:** 3,4% no estágio 1, 15,3% no estágio 2 e 65% no estágio 3, no formato da IFRS 9 e da Resolução CMN 4.966.
@@ -102,7 +103,7 @@ curl -s localhost:8000/v1/pontuar -H 'content-type: application/json' -d '{"clie
 ## Testes
 
 ```bash
-pytest testes --cov          # 232 testes, 99% de cobertura
+pytest testes --cov          # 243 testes, 99% de cobertura
 pytest testes_lago           # mais 35, do Spark e do Delta (pede Java e Linux)
 (cd painel && node --test)   # gráficos e a conta do escore no navegador
 bash testes/pentest.sh http://127.0.0.1:8000
