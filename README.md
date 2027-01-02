@@ -103,7 +103,7 @@ curl -s localhost:8000/v1/pontuar -H 'content-type: application/json' -d '{"clie
 ## Testes
 
 ```bash
-pytest testes --cov          # 232 testes, 99% de cobertura
+pytest testes --cov          # 243 testes, 99% de cobertura
 pytest testes_lago           # mais 35, do Spark e do Delta (pede Java e Linux)
 (cd painel && node --test)   # gráficos e a conta do escore no navegador
 bash testes/pentest.sh http://127.0.0.1:8000
