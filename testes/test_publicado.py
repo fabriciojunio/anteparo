@@ -69,6 +69,21 @@ def test_numeros_do_leiame_saem_do_relatorio(relatorio, dados):
     assert [e for e in esperados if e not in texto] == []
 
 
+def test_tabela_do_corte_e_a_que_foi_medida(relatorio):
+    ficha = (RAIZ / "docs" / "ficha-do-modelo.md").read_text("utf-8")
+    campos = ("maus_evitados", "bons_recusados", "inadimplencia_dos_aceitos")
+    linhas = [
+        " | ".join(_br(100 * c[k], 1) + "%" for k in campos)
+        for c in relatorio["corte"]
+        if c["parte"]
+    ]
+    assert len(linhas) == 3
+    assert [x for x in linhas if x not in ficha.replace("**", "")] == []
+    vinte = next(c for c in relatorio["corte"] if c["parte"] == 0.20)
+    leiame = (RAIZ / "README.md").read_text("utf-8")
+    assert [k for k in campos if _br(100 * vinte[k], 1) + "%" not in leiame] == []
+
+
 def test_comparacao_dos_motores_e_a_que_foi_medida():
     medido = json.loads((RAIZ / "resultados" / "dois-motores.json").read_text("utf-8"))
     linhas = sum(m["linhas"] for m in medido["paridade"])

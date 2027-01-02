@@ -40,6 +40,7 @@ The Central Bank publishes the portfolio in totals, with no individual loans. Th
 | Gradient-boosted trees | 0.586 | 0.447 |
 
 - **The trees win by 0.033** (interval 0.021 to 0.045). The scorecard stays because the whole table fits on one page and the explanation is the sum itself.
+- **Refusing the riskiest 20% avoids 51.3% of the bad payers and costs 11.2% of the good ones.** The default rate of those accepted drops from 22.1% to 13.5%.
 - **Sex, age, education and marital status are left out.** Added to the trees, they would give 0.001 of Gini, with an interval that includes zero.
 - **The score's probability does not go into the provision.** It covers the next month, and the standard asks for twelve. The one-year probability comes from roll rates: 6.9% for customers up to date and 21.0% for those already late. Swapping one for the other multiplies the provision by 1.9.
 - **Provision of 6.1% of the amount lent:** 3.4% in stage 1, 15.3% in stage 2 and 65% in stage 3, following IFRS 9 and Brazil's CMN Resolution 4,966.

@@ -34,6 +34,19 @@ Diferenças medidas nos mesmos clientes, com mil reamostragens:
 - Árvores menos escore: 0,033 (0,021 a 0,045). A diferença é real e é o preço de ter uma tabela que se lê.
 - Dados sensíveis: 0,001 (−0,003 a 0,005). Não há ganho que justifique o uso.
 
+## Quanto custa dizer não
+
+O Gini diz se a fila está em ordem. Quem decide precisa saber o que acontece ao recusar o fim dela. Medido nos 7.492 clientes lacrados:
+
+| Recusar | Maus pagadores evitados | Bons pagadores recusados | Inadimplência de quem entra |
+|---|---|---|---|
+| ninguém | 0% | 0% | 22,1% |
+| os 10% piores | 32,5% | 3,8% | 16,6% |
+| **os 20% piores** | **51,3%** | **11,2%** | **13,5%** |
+| os 30% piores | 62,8% | 20,7% | 11,8% |
+
+Passar de 20% para 30% evita mais 11,5 pontos dos maus e recusa mais 9,5 pontos dos bons. O ponto certo depende de quanto se perde com um e se ganha com o outro, e essa base não traz nenhum dos dois valores. Por isso a tabela para aqui e não aponta um corte ideal.
+
 ## Da chance de um mês para a de doze
 
 A base traz um mês de desfecho. A norma pede doze meses e 90 dias de atraso. O nível vem da matriz de migração entre faixas de atraso, e o escore só ordena os clientes dentro de cada faixa.
