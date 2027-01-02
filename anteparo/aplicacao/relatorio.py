@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 import numpy as np
 import pandas as pd
 
 from ..adaptadores.contratos import Contratos
 from ..adaptadores.modelo_em_disco import Modelo
 from ..dominio.cenarios import da_historia
-from ..dominio.discriminacao import calibracao
+from ..dominio.discriminacao import calibracao, cortar_a_fila
 from ..dominio.justica import por_grupo, resumir
 from ..dominio.migracao import FAIXAS, Migracao, intervalo_da_chance, teste_de_memoria
 from ..dominio.projecao import andar_para_frente, prever_adiante, sinais
@@ -19,6 +21,7 @@ from .treino import Resultado
 HORIZONTE_DA_PROJECAO = 6
 PIORES = 0.20
 """Parte dos clientes que uma equipe de cobrança conseguiria procurar."""
+PARTES_RECUSADAS = (0.10, 0.20, 0.30)
 
 
 def _justica(contratos: Contratos, r: Resultado) -> dict:
@@ -26,6 +29,12 @@ def _justica(contratos: Contratos, r: Resultado) -> dict:
     limiar = float(np.quantile(p, 1 - PIORES))
     y, grupos = contratos.desfecho[r.lacrado], contratos.grupos.iloc[r.lacrado]
     return {n: resumir(por_grupo(y, p, grupos[n].to_numpy(), limiar)) for n in grupos}
+
+
+def _cortes(y: np.ndarray, p: np.ndarray) -> list[dict]:
+    linhas = [{"parte": k, **asdict(cortar_a_fila(y, p, k))} for k in PARTES_RECUSADAS]
+    sem_corte = {"parte": 0.0, "recusados": 0.0, "maus_evitados": 0.0, "bons_recusados": 0.0}
+    return [{**sem_corte, "inadimplencia_dos_aceitos": float(y.mean())}, *linhas]
 
 
 def _migracao(contratos: Contratos, rodadas: int) -> dict:
@@ -99,6 +108,7 @@ def montar(
         "clientes": len(contratos),
         "comparacao": resultado.comparar(contratos.desfecho, rodadas),
         "calibracao": calibracao(real, resultado.previsto["escore"]).faixas,
+        "corte": _cortes(real, resultado.previsto["escore"]),
         "tabela_de_pontos": resultado.escore.tabela(),
         "informacao": [
             {"variavel": v.nome, "valor": v.valor_de_informacao}
