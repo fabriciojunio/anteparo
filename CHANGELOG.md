@@ -2,6 +2,11 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração segue o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [2.2.0] - 2027-01-01
+
+### Adicionado
+- Efeito do ponto de corte nos clientes lacrados: quantos maus pagadores se evita e quantos bons se recusa em 10%, 20% e 30%.
+
 ## [2.1.0] - 2027-01-01
 
 ### Adicionado
